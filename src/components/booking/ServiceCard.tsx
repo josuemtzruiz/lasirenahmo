@@ -2,33 +2,28 @@ import { Check, Images, Plus } from 'lucide-react';
 import { formatDuration, formatPrice } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import type { Service } from '@/types';
-import ServicePhoto from './ServicePhoto';
+import PhotoCarousel from './PhotoCarousel';
 
-/** Póster: tocarlo agrega el servicio; el botón de arriba abre sus fotos. */
+/** Póster: las fotos se deslizan ahí mismo y tocarlas las abre en grande. El precio sale hasta elegirlo. */
 export default function ServiceCard({ service, selected, blocked, onToggle, onDetail }: {
-  service: Service; selected: boolean; blocked: boolean; onToggle: () => void; onDetail: () => void;
+  service: Service; selected: boolean; blocked: boolean; onToggle: () => void; onDetail: (photo: number) => void;
 }) {
+  const count = service.service_images.length;
   return (
-    <li className={cn('@container relative aspect-[3/4] overflow-hidden rounded-3xl transition', selected && 'ring-4 ring-primary ring-offset-4 ring-offset-background', blocked && 'opacity-50')}>
-      <button type="button" aria-pressed={selected} disabled={blocked} onClick={onToggle} className="group absolute inset-0 text-left text-white focus-visible:-outline-offset-4">
-        <ServicePhoto image={service.service_images[0]} sizes="(max-width: 640px) 100vw, 560px" />
-        <span className="absolute inset-0 bg-gradient-to-t from-black via-black/50 via-30% to-transparent to-65%" />
-        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 @xs:p-6">
-          <span className="min-w-0">
-            <span className="block font-heading text-2xl font-bold leading-none @xs:text-5xl">{service.name}</span>
-            <span className="mt-2 block font-bold @xs:text-xl">{formatPrice(service.price)} <span className="block text-sm font-normal @xs:inline @xs:text-lg">{formatDuration(service.duration_minutes)}</span></span>
-            {blocked && <span className="mt-1 block text-sm font-bold">En otra cita</span>}
-          </span>
-          {!blocked && (
-            <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition @xs:h-16 @xs:w-16', selected ? 'bg-primary text-on-primary' : 'bg-white text-black')}>
-              {selected ? <Check size={26} strokeWidth={3} /> : <Plus size={26} strokeWidth={2.5} />}
-            </span>
-          )}
-        </span>
+    <li className={cn('@container relative aspect-[2/3] overflow-hidden rounded-3xl transition sm:aspect-[3/4]', selected && 'ring-4 ring-primary ring-offset-4 ring-offset-background', blocked && 'opacity-60')}>
+      <PhotoCarousel photos={service.service_images} name={service.name} onOpen={onDetail} />
+      <button type="button" onClick={() => onDetail(0)} className="absolute right-3 top-3 z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 font-bold text-black shadow-lg">
+        {count > 0 && <Images size={18} />} Ver{count > 1 && ` ${count}`} <span className="sr-only">{count > 0 ? 'fotos y detalle' : 'detalle'} de {service.name}</span>
       </button>
-      <button type="button" onClick={onDetail} className="absolute right-3 top-3 flex min-h-11 items-center gap-1.5 rounded-full bg-black/70 px-3.5 text-sm font-bold text-white">
-        <Images size={18} /> Ver <span className="sr-only">fotos y detalle de {service.name}</span>{service.service_images.length > 1 && ` ${service.service_images.length}`}
-      </button>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3 pt-20 text-white @xs:p-5 @xs:pt-28">
+        <h3 className="text-2xl leading-none @xs:text-5xl">{service.name}</h3>
+        <p className="mt-1.5 font-bold @xs:text-xl">{formatDuration(service.duration_minutes)}{selected && ` · ${formatPrice(service.price)}`}</p>
+        <button type="button" aria-pressed={selected} disabled={blocked} onClick={onToggle}
+          className={cn('btn pointer-events-auto mt-3 w-full px-3 @xs:min-h-14 @xs:text-lg', selected ? 'bg-white text-black' : 'bg-primary text-on-primary')}>
+          {blocked ? 'En otra cita' : selected ? <><Check size={20} strokeWidth={3} /> Elegido</> : <><Plus size={20} strokeWidth={3} /> Elegir</>}
+          <span className="sr-only"> {service.name}</span>
+        </button>
+      </div>
     </li>
   );
 }

@@ -1,6 +1,13 @@
 # Changelog
 
-## [2.1.0] — sin publicar
+## [2.2.0] — sin publicar
+
+- Fotos que se deslizan con el dedo, completas en la galería y ya cargadas al abrirla
+- La portada va turnando la primera foto de cada servicio y se ve de más lejos
+- El precio sale hasta elegir el servicio
+- En cada pregunta solo un botón va relleno: el que hace la acción
+
+## [2.1.0] — 2026-12-23
 
 - Diseño nuevo: abre en oscuro, foto de portada grande, servicios como pósters que se tocan para elegir y muchos menos textos
 - Panel pensado para quien agenda por Instagram o WhatsApp: tocar un hueco libre, elegir servicio, nombre y listo

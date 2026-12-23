@@ -16,14 +16,13 @@
   --color-on-primary: #ffffff;
   --color-teal: #0f6e6e;
   --color-danger: #b42318;
+  --color-danger-solid: #b42318;
   --color-star: #b45309;
   --color-border: #f3c6d7;
   --color-field: #a07687;
 
   --font-body: "Outfit", ui-sans-serif, system-ui;
   --font-heading: "Bodoni Moda", ui-serif, Georgia, serif;
-  --animate-portada: portada 14s ease-out both;
-  @keyframes portada { from { transform: scale(1.12); } }
 }
 
 .dark {
@@ -37,6 +36,7 @@
   --color-on-primary: #2b0315;
   --color-teal: #7fd1cb;
   --color-danger: #ff9c94;
+  --color-danger-solid: #d92d20;
   --color-star: #ffc94d;
   --color-border: #48202f;
   --color-field: #9c6f82;
@@ -60,7 +60,10 @@
 @layer components {
   .btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary/90; }
   .btn-outline { @apply btn border-2 border-primary text-primary hover:bg-blush; }
-  .btn-danger { @apply btn border-2 border-danger text-danger hover:bg-danger/10; }
+  /* En cada pantalla solo un botón va relleno: el que hace lo que dice el título. */
+  .btn-danger { @apply btn bg-danger-solid text-white hover:bg-danger-solid/90; }
+  .btn-danger-quiet { @apply btn px-4 text-danger hover:bg-danger/10; }
+  .btn-neutral { @apply btn border border-field text-foreground hover:bg-blush; }
   .btn-quiet { @apply btn px-4 text-primary hover:bg-blush; }
   .btn-icon { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-blush disabled:opacity-30; }
 
@@ -79,4 +82,9 @@
 @utility btn {
   @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-bold transition active:scale-[0.97]
     disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }

@@ -59,7 +59,7 @@ export default function MyAppointments({ userId, team }: { userId: string; team:
               <p className="text-muted-foreground">con {team.find(t => t.id === a.staff_id)?.full_name ?? 'nuestro equipo'} · {formatPrice(a.price_at_booking ?? 0)}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 {canChange(a) && <button type="button" onClick={() => setDialog({ type: 'move', appointment: a })} className="btn-outline">Cambiar fecha</button>}
-                {canChange(a) && <button type="button" onClick={() => setDialog({ type: 'cancel', appointment: a })} className="btn-danger">Cancelar</button>}
+                {canChange(a) && <button type="button" onClick={() => setDialog({ type: 'cancel', appointment: a })} className="btn-danger-quiet">Cancelar</button>}
                 <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn-quiet"><MapPin size={18} /> Cómo llegar</a>
               </div>
               {!canChange(a) && <p className="mt-3 text-muted-foreground">Faltan menos de 24 horas. Si algo cambió, escríbenos por Instagram.</p>}
@@ -90,7 +90,7 @@ export default function MyAppointments({ userId, team }: { userId: string; team:
       {dialog?.type === 'move' && <RescheduleDialog appointmentId={dialog.appointment.id} onDone={done} onClose={() => setDialog(null)} />}
       {dialog?.type === 'review' && <ReviewDialog appointment={dialog.appointment} userId={userId} onDone={done} onClose={() => setDialog(null)} />}
       {dialog?.type === 'cancel' && (
-        <ConfirmDialog title="¿Cancelar tu cita?" confirmLabel="Sí, cancelar" onClose={() => setDialog(null)}
+        <ConfirmDialog title="¿Cancelar tu cita?" confirmLabel="Cancelar cita" backLabel="Conservar cita" onClose={() => setDialog(null)}
           onConfirm={async () => {
             await supabase.rpc('cancel_appointment', { p_id: dialog.appointment.id }).throwOnError();
             toast.success('Tu cita quedó cancelada.');

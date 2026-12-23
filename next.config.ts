@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   images: {
     // Next no optimiza imágenes de una IP local: en desarrollo se sirven tal cual.
     unoptimized: isLocal,
+    // Cada foto subida tiene nombre único: se puede guardar un mes y no se vuelve a procesar.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       { protocol: 'https', hostname: supabase.hostname, pathname: '/storage/v1/object/public/**' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },

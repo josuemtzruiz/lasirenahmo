@@ -103,7 +103,7 @@ function MemberCard({ member }: { member: Profile }) {
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy} className="btn-primary">Guardar</button>
-        {member.role === 'staff' && <button type="button" onClick={() => setRemoving(true)} className="btn-danger">Quitar del equipo</button>}
+        {member.role === 'staff' && <button type="button" onClick={() => setRemoving(true)} className="btn-danger-quiet">Quitar del equipo</button>}
       </div>
       {removing && (
         <ConfirmDialog title="¿Quitar del equipo?" confirmLabel="Sí, quitar" onClose={() => setRemoving(false)} onConfirm={() => update({ role: 'user' }, 'Ya no es parte del equipo.')}>

@@ -25,7 +25,7 @@ export default async function HomePage() {
       '@type': 'PostalAddress', streetAddress: SITE.address.street, postalCode: SITE.address.postalCode,
       addressLocality: SITE.address.city, addressRegion: SITE.address.region, addressCountry: 'MX',
     },
-    makesOffer: services.map(s => ({ '@type': 'Offer', price: s.price, priceCurrency: 'MXN', itemOffered: { '@type': 'Service', name: s.name } })),
+    makesOffer: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name } })),
   };
 
   return (
@@ -33,7 +33,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <SiteHeader />
       <main id="contenido">
-        <Hero categories={categories.filter(c => services.some(s => s.category_id === c.id)).map(c => c.name)} />
+        <Hero categories={categories.filter(c => services.some(s => s.category_id === c.id)).map(c => c.name)} services={services} />
         <section id="reservar" aria-label="Reservar" className="section min-h-[80svh] pt-8 md:pt-16">
           <BookingFlow categories={categories} services={services} team={team} />
         </section>

@@ -68,7 +68,7 @@ export default function ServicePhotos({ service }: { service: Service }) {
         <ImagePlus size={18} /> {busy ? 'Guardando…' : 'Agregar fotos'}
         <input type="file" multiple accept={IMAGE_ACCEPT} disabled={busy} onChange={add} className="sr-only" />
       </label>
-      <p className="hint">Puedes elegir varias. JPG, PNG o WebP de hasta 5 MB. Pide permiso a la clienta si se reconoce su cara.</p>
+      <p className="hint">La foto marcada como Portada también sale al abrir la página. Puedes elegir varias. JPG, PNG o WebP de hasta 5 MB. Pide permiso a la clienta si se reconoce su cara.</p>
       {deleting && (
         <ConfirmDialog title="¿Borrar esta foto?" confirmLabel="Sí, borrar" onConfirm={() => remove(deleting)} onClose={() => setDeleting(null)}>
           <div className="relative mx-auto h-48 w-48 overflow-hidden rounded-2xl"><ServicePhoto image={deleting} sizes="192px" alt="Foto a borrar" /></div>

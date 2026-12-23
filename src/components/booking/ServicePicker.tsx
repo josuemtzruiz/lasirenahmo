@@ -12,7 +12,7 @@ export default function ServicePicker({ categories, services, team, selectedIds,
   categories: Category[]; services: Service[]; team: TeamMember[]; selectedIds: string[]; onToggle: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<string | null>(null);
-  const [detail, setDetail] = useState<Service | null>(null);
+  const [detail, setDetail] = useState<{ service: Service; photo: number } | null>(null);
 
   if (services.length === 0) {
     return <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="btn-primary text-lg">Agenda por Instagram</a>;
@@ -35,16 +35,17 @@ export default function ServicePicker({ categories, services, team, selectedIds,
       <ul className={cn('grid gap-4 sm:grid-cols-2 sm:gap-6', services.length > 3 && 'grid-cols-2 gap-3', services.length > 2 && 'lg:grid-cols-3')}>
         {used.filter(c => !filter || c.id === filter).flatMap(c => services.filter(s => s.category_id === c.id)).map(service => (
           <ServiceCard key={service.id} service={service} selected={isSelected(service)} blocked={isBlocked(service)}
-            onToggle={() => onToggle(service.id)} onDetail={() => setDetail(service)} />
+            onToggle={() => onToggle(service.id)} onDetail={photo => setDetail({ service, photo })} />
         ))}
       </ul>
       {detail && (
         <ServiceDetail
-          service={detail}
-          staffNames={teamFor(team, [detail.id]).map(t => t.full_name ?? 'Nuestro equipo')}
-          selected={isSelected(detail)}
-          blocked={isBlocked(detail)}
-          onToggle={() => onToggle(detail.id)}
+          service={detail.service}
+          photo={detail.photo}
+          staffNames={teamFor(team, [detail.service.id]).map(t => t.full_name ?? 'Nuestro equipo')}
+          selected={isSelected(detail.service)}
+          blocked={isBlocked(detail.service)}
+          onToggle={() => onToggle(detail.service.id)}
           onClose={() => setDetail(null)}
         />
       )}

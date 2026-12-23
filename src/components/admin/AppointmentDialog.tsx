@@ -37,8 +37,8 @@ export default function AppointmentDialog({ appointment: a, onNextVisit, onClose
       <div className="mt-4"><ErrorText>{error}</ErrorText></div>
       {cancelling ? (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => setCancelling(false)} className="btn-outline px-3">No</button>
-          <button type="button" disabled={busy} onClick={() => setStatus(a.id, 'cancelled', onClose)} className="btn-danger px-3">Sí, cancelar</button>
+          <button type="button" onClick={() => setCancelling(false)} className="btn-neutral px-3">Conservar cita</button>
+          <button type="button" disabled={busy} onClick={() => setStatus(a.id, 'cancelled', onClose)} className="btn-danger px-3">Cancelar cita</button>
         </div>
       ) : !isOpen(a.status) ? (
         <button type="button" onClick={onNextVisit} className="btn-primary w-full"><CalendarPlus size={18} /> Próxima visita</button>
@@ -57,7 +57,7 @@ export default function AppointmentDialog({ appointment: a, onNextVisit, onClose
               <button type="button" onClick={() => setMoving(true)} className="btn-outline"><CalendarClock size={18} /> Mover</button>
             </>
           )}
-          <button type="button" onClick={() => setCancelling(true)} className="btn-danger"><X size={18} /> Cancelar</button>
+          <button type="button" onClick={() => setCancelling(true)} className="btn-danger-quiet"><X size={18} /> Cancelar</button>
         </div>
       )}
     </Modal>
