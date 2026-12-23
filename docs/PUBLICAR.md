@@ -1,62 +1,50 @@
-# Publicar la versión nueva
+# Publicar cambios
 
-La base y el código nuevo van **juntos**: el código viejo no puede reservar con la base nueva, ni al revés. Hazlo cuando no haya clientas reservando. Son unos 15 minutos.
+`main` es lo que se ve en lasirenahmo.com: Vercel publica solo cada vez que cambia.
 
-La migración `parche_seguridad` ya está aplicada en producción desde el 23 de diciembre de 2026.
+## Solo código
 
-## 1. Preparar (sin afectar el sitio)
+1. Trabaja en una rama y corre `npm run check`.
+2. Únela a `main`.
 
-En **Vercel → Settings → Environment Variables**, para Production:
+## Código y base de datos
 
-| Variable | De dónde sale |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ya deben estar |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys. Es secreta. |
-| `NEXT_PUBLIC_APP_URL` | `https://www.lasirenahmo.com` |
-| `CRON_SECRET` | Inventa una clave larga (`openssl rand -hex 32`) |
-| `GREEN_API_ID_INSTANCE`, `GREEN_API_API_TOKEN` | Tu cuenta de GreenAPI |
-
-En **Supabase → Authentication**:
-
-- URL Configuration → Redirect URLs: agrega `https://www.lasirenahmo.com/**`. Sin esto no funciona volver de Google ni cambiar la contraseña.
-- Passwords: activa *Leaked password protection* (requiere plan Pro) y pon mínimo 8 caracteres.
-
-## 2. Respaldar
+1. Prueba la migración en local: `npm run db:reset` y `npm run db:test`.
+2. Respalda, si ya hay datos reales. Guarda los archivos fuera del repositorio, porque traen datos de clientas:
 
 ```bash
-npx supabase login
-npx supabase link --project-ref dbhydrqbvwecaicesgca
 npx supabase db dump -f respaldo-esquema.sql
 npx supabase db dump --data-only -f respaldo-datos.sql
 ```
 
-Guárdalos fuera del repositorio: traen datos de clientas.
-
-## 3. Aplicar
-
-La primera migración describe lo que producción ya tenía: solo se marca como hecha.
+3. Revisa qué se va a aplicar. Debe listar solo lo nuevo:
 
 ```bash
-npx supabase migration repair --status applied 20261223000000
 npx supabase db push --dry-run
 ```
 
-El ensayo debe listar **solo** `20261223180000_motor_de_reservas.sql`. Si es así:
+4. Aplícalo y enseguida une la rama a `main`:
 
 ```bash
 npx supabase db push
 ```
 
-Enseguida une la rama `nueva-version` a `main` para que Vercel publique.
+La primera vez en cada computadora: `npx supabase login` y `npx supabase link --project-ref dbhydrqbvwecaicesgca`.
 
-## 4. Revisar en el sitio
+## Variables en Vercel
 
-- [ ] Panel → Servicios: descripción, duración, categoría, fotos y profesionales de cada uno. Archiva los de prueba.
-- [ ] Panel → Horarios: el de cada profesional.
-- [ ] Reserva una cita de prueba con dos servicios, muévela y cancélala.
-- [ ] Entra con Google.
-- [ ] Panel → una cita futura → Recordar: que llegue el WhatsApp y que el enlace confirme.
+Settings → Environment Variables, para Production. Después de cambiarlas hay que volver a desplegar.
 
-## Si algo sale mal
+| Variable | Valor |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_APP_URL` | `https://www.lasirenahmo.com` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys. Secreta: da acceso a todo. |
+| `CRON_SECRET` | Una clave larga al azar (`openssl rand -hex 32`) |
+| `GREEN_API_ID_INSTANCE`, `GREEN_API_API_TOKEN` | GreenAPI → tu instancia: `idInstance` y `apiTokenInstance` |
 
-En Vercel, *Instant Rollback* regresa el código, pero el código anterior **no puede reservar** con la base nueva. Lo normal es corregir hacia adelante con otra migración; el respaldo es el último recurso.
+Las cuatro últimas solo se usan para los WhatsApp; las reservas funcionan sin ellas.
+
+## Supabase
+
+Authentication → URL Configuration → Redirect URLs debe incluir `https://www.lasirenahmo.com/**`.

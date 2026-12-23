@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.0.0] — sin publicar (rama `nueva-version`)
+## [2.0.0] — 2026-12-23
 
 ### Nuevo
 - Varios servicios en una misma cita: suma precio y duración, y solo ofrece horarios donde caben juntos
