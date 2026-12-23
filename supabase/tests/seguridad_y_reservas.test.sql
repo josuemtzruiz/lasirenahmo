@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(59);
+select plan(61);
 
 create function pg_temp.entrar(p_email text) returns void language plpgsql as $$
 declare v uuid;
@@ -94,8 +94,6 @@ select pg_temp.entrar('otra@sirena.test');
 select throws_like('select cancel_appointment((select id from t))', '%', 'no se cancela la cita de otra');
 select throws_like($$select cancel_appointment((select id from appointments where starts_at::date = (now() at time zone 'America/Hermosillo')::date and status = 'pending'))$$,
   '%24 horas%', 'se respeta la política de 24 horas');
-select lives_ok(format('select book_appointment(array[%L]::uuid[], %L, %L, ''16:00'', ''6620000004''), book_appointment(array[%L]::uuid[], %L, %L, ''10:00'', ''6620000004'')',
-  :hibridas, :lash, pg_temp.dia(9), :hibridas, :lash, pg_temp.dia(9)) , 'reserva dos más');
 
 select is_empty('select 1 from appointment_services s where appointment_id = (select id from multi)', 'no ve los servicios de citas ajenas');
 select is_empty('select 1 from get_reschedule_slots((select id from multi))', 'no consulta horarios para mover citas ajenas');
@@ -109,6 +107,15 @@ select results_eq('select first_name, services, status from get_appointment_by_t
 select lives_ok('select respond_by_token((select t from tok), true)', 'confirma desde el enlace');
 select throws_like($$select respond_by_token('inventado', false)$$, '%ya no se puede modificar%', 'un token inventado no hace nada');
 
+-- ===== Tope de citas: confirmarlas con el propio enlace no libera lugares =====
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'nueva@sirena.test');
+select pg_temp.entrar('nueva@sirena.test');
+select lives_ok(format('select book_appointment(array[%L]::uuid[], %L, %L, h, ''6620000009'') from unnest(array[''10:00'', ''13:00'', ''16:00'']::time[]) h',
+  :clasicas, :lash, pg_temp.dia(21)), 'tres citas próximas sí se pueden');
+select lives_ok('select respond_by_token(confirmation_token, true) from appointments where status = ''pending''', 'las confirma con su enlace');
+select throws_like(format('select book_appointment(array[%L]::uuid[], %L, %L, ''10:00'', ''6629998888'')', :clasicas, :lash, pg_temp.dia(24)), '%3 citas próximas%', 'la cuarta no pasa ni con otro teléfono');
+
 -- ===== Lashista =====
 select pg_temp.entrar('lashista@sirena.test');
 select ok((select count(*) > 0 from appointments), 'lashista ve su agenda');
@@ -120,7 +127,7 @@ select throws_like(format('select staff_book_appointment(array[%L]::uuid[], %L, 
 select pg_temp.entrar('admin@sirena.test');
 select lives_ok(format('select set_service_staff(%L, array[%L]::uuid[])', :cejas, :maqui), 'admin asigna profesionales');
 select results_eq(format('select staff_id from staff_services where service_id = %L', :cejas), array['00000000-0000-0000-0000-0000000000b2'::uuid], 'y reemplaza a las anteriores');
-select is((select count(*)::int from profiles), 5, 'admin ve todos los perfiles');
+select is((select count(*)::int from profiles), 6, 'admin ve todos los perfiles');
 select lives_ok(format($$update profiles set role = 'staff' where id = %L$$, :otra), 'admin da de alta lashistas');
 select throws_ok(format($$update profiles set role = 'admin' where id = %L$$, :otra), '42501', null, 'nadie crea admins desde la web');
 select throws_ok($$update profiles set role = 'user' where id = auth.uid()$$, '42501', null, 'admin no se quita su propio rol');

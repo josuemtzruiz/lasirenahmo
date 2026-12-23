@@ -10,7 +10,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  `img-src 'self' data: blob: ${supabase.origin} https://lh3.googleusercontent.com`,
+  `img-src 'self' data: blob: ${supabase.origin}`,
   `connect-src 'self' ${supabase.origin} ${supabase.origin.replace('http', 'ws')}`,
   'frame-src https://www.google.com',
   "frame-ancestors 'none'",
@@ -27,8 +27,9 @@ const nextConfig: NextConfig = {
     // Cada foto subida tiene nombre único: se puede guardar un mes y no se vuelve a procesar.
     minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
-      { protocol: 'https', hostname: supabase.hostname, pathname: '/storage/v1/object/public/**' },
-      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
+      // Solo nuestras fotos: con dominios abiertos cualquiera gastaría la cuota optimizando las suyas.
+      { protocol: 'https', hostname: supabase.hostname, pathname: '/storage/v1/object/public/services/**', search: '' },
+      { protocol: 'https', hostname: supabase.hostname, pathname: '/storage/v1/object/public/avatars/**', search: '' },
     ],
   },
   async redirects() {

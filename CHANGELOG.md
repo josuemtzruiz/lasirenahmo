@@ -1,6 +1,12 @@
 # Changelog
 
-## [2.2.0] — sin publicar
+## [2.2.1] — sin publicar
+
+- Máximo 3 citas próximas por cuenta: antes se saltaba confirmando cada una con su propio enlace
+- Los horarios libres se calculan unas 5 veces más rápido
+- El optimizador de fotos solo acepta las del estudio
+
+## [2.2.0] — 2026-12-23
 
 - Fotos que se deslizan con el dedo, completas en la galería y ya cargadas al abrirla
 - La portada va turnando la primera foto de cada servicio y se ve de más lejos
