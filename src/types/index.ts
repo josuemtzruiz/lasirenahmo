@@ -10,12 +10,22 @@ export interface Profile {
   is_visible?: boolean;
 }
 
+/** Lo que cualquiera puede ver del equipo (función get_team). */
+export type TeamMember = Pick<Profile, 'id' | 'full_name' | 'role' | 'avatar_url' | 'bio' | 'specialty'>;
+
+export interface PublicReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  author: string;
+}
+
 export interface Service {
   id: string;
   name: string;
   description?: string;
   price: number;
-  duration?: string;
+  duration_minutes: number;
   image_url?: string;
   is_active?: boolean;
   created_at: string;
@@ -42,6 +52,10 @@ export interface Appointment {
   staff_id: string;
   appointment_date: string;
   appointment_time: string;
+  /** Hora local del estudio, ej. 2026-12-24T13:00:00 */
+  starts_at: string;
+  ends_at: string;
+  duration_minutes: number;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
   notes?: string;
   confirmation_token?: string;

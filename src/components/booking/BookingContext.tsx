@@ -1,288 +1,113 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
-import { Service, Profile } from '@/types';
-import { logger } from '@/lib/logger';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
-import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
+import type { Service, TeamMember } from '@/types';
+import type { User } from '@supabase/supabase-js';
 
-interface BookingContextType {
-    step: number;
-    setStep: (step: number) => void;
-    nextStep: () => void;
-    prevStep: () => void;
+export type Step = 'service' | 'staff' | 'date' | 'login' | 'summary' | 'done';
 
-    selectedService: Service | null;
-    setSelectedService: (service: Service | null) => void;
-    selectedStaff: Profile | null;
-    setSelectedStaff: (staff: Profile | null) => void;
-    selectedDate: Date | null;
-    setSelectedDate: (date: Date | null) => void;
-    selectedTime: string;
-    setSelectedTime: (time: string) => void;
+interface BookingState {
+    step: Step;
+    service: Service | null;
+    staff: TeamMember | null;
+    date: string | null;
+    time: string | null;
     notes: string;
-    setNotes: (notes: string) => void;
-
-    user: SupabaseUser | null;
-    setUser: (user: SupabaseUser | null) => void;
-
-    createAppointment: (extraData?: { phone?: string }) => Promise<boolean>;
-    resetBooking: () => void;
-    isSubmitting: boolean;
-    setIsSubmitting: (val: boolean) => void;
-    availableServices: Service[];
-    isLoadingServices: boolean;
-    loadServices: () => Promise<void>;
 }
 
-const BookingContext = createContext<BookingContextType | undefined>(undefined);
+const EMPTY: BookingState = { step: 'service', service: null, staff: null, date: null, time: null, notes: '' };
+const STORAGE_KEY = 'la-sirena-booking-v2';
+const MAX_AGE = 1000 * 60 * 60 * 2;
 
-export function BookingProvider({ children, initialStep = 1 }: { children: ReactNode, initialStep?: number }) {
-    const [bookingState, setBookingState] = useState({
-        step: initialStep,
-        selectedService: null as Service | null,
-        selectedStaff: null as Profile | null,
-        selectedDate: null as Date | null,
-        selectedTime: '',
-        notes: '',
-        isSubmitting: false,
-    });
+interface BookingContextType extends BookingState {
+    services: Service[];
+    /** Quienes atienden citas. Con una sola, no se pregunta con quién. */
+    team: TeamMember[];
+    user: User | null;
+    update: (patch: Partial<BookingState>) => void;
+    goTo: (step: Step) => void;
+    book: (phone: string, notes: string) => Promise<boolean>;
+    reset: () => void;
+}
 
-    const [isInitialized, setIsInitialized] = useState(false);
-    const [user, setUser] = useState<SupabaseUser | null>(null);
-    const [availableServices, setAvailableServices] = useState<Service[]>([]);
-    const [isLoadingServices, setIsLoadingServices] = useState(true);
+const BookingContext = createContext<BookingContextType | null>(null);
 
-    const loadServices = async () => {
-        setIsLoadingServices(true);
-        try {
-            const { data } = await supabase.from('services').select('*').eq('is_active', true).order('price', { ascending: false });
-            setAvailableServices((data || []) as Service[]);
-        } catch (e) {
-            console.error('Error fetching services in provider:', e);
-        } finally {
-            setIsLoadingServices(false);
+export function BookingProvider({ children, services, team }: { children: ReactNode; services: Service[]; team: TeamMember[] }) {
+    const queryClient = useQueryClient();
+    const [state, setState] = useState<BookingState>(EMPTY);
+    const [ready, setReady] = useState(false);
+    const [user, setUser] = useState<User | null>(null);
+
+    // Retoma la reserva al volver de iniciar sesión con Google (misma pestaña, máximo 2 horas).
+    useEffect(() => {
+        let saved: (BookingState & { at: number }) | null = null;
+        try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null'); } catch { /* se ignora */ }
+        const service = saved && services.find(s => s.id === saved.service?.id);
+        const staff = saved && team.find(t => t.id === saved.staff?.id);
+        if (saved && service && staff && saved.step !== 'done' && Date.now() - saved.at < MAX_AGE) {
+            const { at: _at, ...rest } = saved;
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage solo existe en el navegador
+            setState({ ...rest, service, staff });
         }
-    };
+        setReady(true);
+    }, [services, team]);
 
     useEffect(() => {
-        loadServices();
-    }, []);
+        if (ready) sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, at: Date.now() }));
+    }, [state, ready]);
 
-    // Load from sessionStorage on mount.
-    // sessionStorage survives page reloads within the same tab (e.g. OAuth redirect)
-    // but is NOT shared across tabs — new tabs always start from step 1.
     useEffect(() => {
-        const saved = sessionStorage.getItem('la-sirena-booking-state');
-        if (saved) {
-            try {
-                const parsed = JSON.parse(saved);
-                const timestamp = parsed._timestamp || 0;
-                // If it's step 6 (Success), we don't resume. We start fresh on next visit.
-                // This fulfills the user requirement: "si recarga o regresa debe iniciar desde 0"
-                if (Date.now() - timestamp < 1000 * 60 * 60 * 2 && parsed.step !== 6) {
-                    setBookingState(prev => ({
-                        ...prev,
-                        step: parsed.step || 1,
-                        selectedService: parsed.selectedService || null,
-                        selectedStaff: parsed.selectedStaff || null,
-                        selectedDate: parsed.selectedDate ? new Date(parsed.selectedDate) : null,
-                        selectedTime: parsed.selectedTime || '',
-                        notes: parsed.notes || '',
-                    }));
-                }
-            } catch (e) {
-                console.error("Error loading booking state:", e);
-            }
-        }
-        setIsInitialized(true);
-    }, []);
-
-    const router = useRouter();
-
-    // Aggressive initial session detection
-    useEffect(() => {
-        const checkInitialSession = async () => {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.user) {
-                setUser(session.user);
-            } else {
-                const { data: { user } } = await supabase.auth.getUser();
-                setUser(user ?? null);
-            }
-        };
-
-        checkInitialSession();
-
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-            if (session?.user) {
-                setUser(session.user);
-                if (event === 'SIGNED_IN') {
-                    router.refresh();
-                }
-            } else {
-                setUser(null);
-                if (event === 'SIGNED_OUT') {
-                    // Clear booking state so next login starts fresh
-                    sessionStorage.removeItem('la-sirena-booking-state');
-                    router.refresh();
-                }
-            }
-        });
-
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
         return () => subscription.unsubscribe();
-    }, [router]);
+    }, []);
 
-    // Auto-scroll to booking container when step changes
+    // El gesto "atrás" del celular regresa un paso en lugar de salir de la página.
     useEffect(() => {
-        if (!isInitialized) return;
-        const el = document.getElementById('booking-container');
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    }, [bookingState.step, isInitialized]);
-
-    // Save to sessionStorage on changes
-    useEffect(() => {
-        if (!isInitialized) return;
-        const stateToSave = {
-            ...bookingState,
-            selectedDate: bookingState.selectedDate?.toISOString(),
-            _timestamp: Date.now()
+        const onPop = (e: PopStateEvent) => {
+            const step = (e.state as { bookingStep?: Step } | null)?.bookingStep;
+            setState(prev => (prev.step === 'done' ? EMPTY : { ...prev, step: step ?? 'service' }));
         };
-        sessionStorage.setItem('la-sirena-booking-state', JSON.stringify(stateToSave));
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, []);
 
-        // Browser history management for steps
-        // This allows mobile users to use the back gesture to go to the previous step
-        const currentHistoryState = window.history.state;
-        if (!currentHistoryState || currentHistoryState.step !== bookingState.step) {
-            // If the step changed and it's not from a popstate, push it
-            // We use a custom property 'isBookingStep' to distinguish our states
-            window.history.pushState({ step: bookingState.step, isBookingStep: true }, '');
-        }
-    }, [bookingState, isInitialized]);
+    const update = useCallback((patch: Partial<BookingState>) => setState(prev => ({ ...prev, ...patch })), []);
 
-    // Listen for browser back/forward buttons
-    useEffect(() => {
-        const handlePopState = (event: PopStateEvent) => {
-            if (event.state && event.state.isBookingStep) {
-                const newStep = event.state.step;
-                // Update internal state without pushing to history again
-                setBookingState(prev => ({ ...prev, step: newStep }));
-            }
-        };
+    const goTo = useCallback((step: Step) => {
+        window.history.pushState({ ...window.history.state, bookingStep: step }, '');
+        setState(prev => ({ ...prev, step }));
+        requestAnimationFrame(() => document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }, []);
 
-        window.addEventListener('popstate', handlePopState);
-        
-        // Push initial state if not present
-        // We wait for initialization to ensure we have the correct step (from sessionStorage)
-        if (isInitialized) {
-            if (!window.history.state || !window.history.state.isBookingStep) {
-                window.history.replaceState({ step: bookingState.step, isBookingStep: true }, '');
-            }
-        }
-
-        return () => window.removeEventListener('popstate', handlePopState);
-    }, [isInitialized]); // Re-run when initialization finishes to capture correct step
-
-    const setStep = useCallback((step: number) => setBookingState(prev => ({ ...prev, step })), []);
-    const setSelectedService = useCallback((selectedService: Service | null) => setBookingState(prev => ({ ...prev, selectedService })), []);
-    const setSelectedStaff = useCallback((selectedStaff: Profile | null) => setBookingState(prev => ({ ...prev, selectedStaff })), []);
-    const setSelectedDate = useCallback((selectedDate: Date | null) => setBookingState(prev => ({ ...prev, selectedDate })), []);
-    const setSelectedTime = useCallback((selectedTime: string) => setBookingState(prev => ({ ...prev, selectedTime })), []);
-    const setNotes = useCallback((notes: string) => setBookingState(prev => ({ ...prev, notes })), []);
-    const setIsSubmitting = useCallback((isSubmitting: boolean) => setBookingState(prev => ({ ...prev, isSubmitting })), []);
-
-    const nextStep = useCallback(() => setBookingState(prev => ({ ...prev, step: prev.step + 1 })), []);
-    const prevStep = useCallback(() => setBookingState(prev => ({ ...prev, step: prev.step - 1 })), []);
-
-    const createAppointment = async (extraData?: { phone?: string }) => {
-        const { selectedService, selectedStaff, selectedDate, selectedTime, notes } = bookingState;
-        if (!selectedService || !selectedStaff || !selectedDate || !selectedTime || !user) return false;
-
-        const appointmentDateStr = format(selectedDate, 'yyyy-MM-dd');
-        const customerPhone = extraData?.phone || user.user_metadata?.phone || '';
-
-        const confirmationToken = crypto.randomUUID();
-
-        const { error } = await supabase.from('appointments').insert({
-            service_id: selectedService.id,
-            staff_id: selectedStaff.id,
-            user_id: user.id,
-            price_at_booking: selectedService.price,
-            customer_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Cliente',
-            customer_email: user.email,
-            customer_phone: customerPhone,
-            appointment_date: appointmentDateStr,
-            appointment_time: selectedTime,
-            notes: notes,
-            status: 'pending',
-            confirmation_token: confirmationToken,
+    const book = async (phone: string, notes: string) => {
+        const { service, staff, date, time } = state;
+        if (!service || !staff || !date || !time) return false;
+        const { error } = await supabase.rpc('book_appointment', {
+            p_service_id: service.id, p_staff_id: staff.id, p_date: date, p_time: time, p_phone: phone, p_notes: notes || null,
         });
+        queryClient.invalidateQueries({ queryKey: ['slots'] });
+        if (!error) return true;
 
-        if (!error && extraData?.phone) {
-            await supabase.from('profiles').update({ phone: extraData.phone }).eq('id', user.id);
-            await supabase.auth.updateUser({ data: { phone: extraData.phone } });
-            const { data: { user: updatedUser } } = await supabase.auth.getUser();
-            if (updatedUser) setUser(updatedUser);
+        // P0001 son mensajes nuestros, ya escritos para la clienta.
+        const ours = error.code === 'P0001';
+        toast.error(ours ? error.message : 'No pudimos guardar tu cita. Intenta de nuevo.');
+        if (ours && error.message.includes('horario')) {
+            update({ time: null });
+            goTo('date');
         }
-
-        setIsSubmitting(false);
-        if (error) {
-            if (error.code === '23505') {
-                toast.error('Ups, este horario ya está reservado. Por favor elige otro.');
-            } else if (error.code === 'P0001') {
-                toast.error('Límite de citas excedido: ' + error.message);
-            } else {
-                toast.error(`Error de reserva (${error.code || '?'})`);
-            }
-            return false;
-        }
-        return true;
+        return false;
     };
 
-    const resetBooking = useCallback(() => {
-        sessionStorage.removeItem('la-sirena-booking-state');
-        setBookingState({
-            step: 1,
-            selectedService: null,
-            selectedStaff: null,
-            selectedDate: null,
-            selectedTime: '',
-            notes: '',
-            isSubmitting: false,
-        });
+    const reset = useCallback(() => {
+        sessionStorage.removeItem(STORAGE_KEY);
+        setState(EMPTY);
     }, []);
 
     return (
-        <BookingContext.Provider value={{
-            step: bookingState.step,
-            setStep,
-            nextStep,
-            prevStep,
-            selectedService: bookingState.selectedService,
-            setSelectedService,
-            selectedStaff: bookingState.selectedStaff,
-            setSelectedStaff,
-            selectedDate: bookingState.selectedDate,
-            setSelectedDate,
-            selectedTime: bookingState.selectedTime,
-            setSelectedTime,
-            notes: bookingState.notes,
-            setNotes,
-            user,
-            setUser,
-            createAppointment,
-            resetBooking,
-            isSubmitting: bookingState.isSubmitting,
-            setIsSubmitting,
-            availableServices,
-            isLoadingServices,
-            loadServices,
-        }}>
+        <BookingContext.Provider value={{ ...state, services, team, user, update, goTo, book, reset }}>
             {children}
         </BookingContext.Provider>
     );
@@ -290,8 +115,6 @@ export function BookingProvider({ children, initialStep = 1 }: { children: React
 
 export function useBooking() {
     const context = useContext(BookingContext);
-    if (context === undefined) {
-        throw new Error('useBooking must be used within a BookingProvider');
-    }
+    if (!context) throw new Error('useBooking debe usarse dentro de BookingProvider');
     return context;
 }

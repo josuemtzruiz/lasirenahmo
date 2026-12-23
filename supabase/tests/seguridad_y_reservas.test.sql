@@ -1,0 +1,98 @@
+-- Ejecutar con: npm run db:test   (usa los datos de seed.sql y deshace todo al terminar)
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(41);
+
+create function pg_temp.entrar(p_email text) returns void language plpgsql as $$
+declare v uuid;
+begin
+  reset role;
+  select id into v from auth.users where email = p_email;
+  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated', 'email', p_email)::text, true);
+  set local role authenticated;
+end $$;
+create function pg_temp.anonima() returns void language plpgsql as $$
+begin reset role; perform set_config('request.jwt.claims', '{"role":"anon"}', true); set local role anon; end $$;
+
+-- Primer día laborable (lun-sáb) a partir de p_dias
+create function pg_temp.dia(p_dias int) returns date language sql as $$
+  select d::date from generate_series((now() at time zone 'America/Hermosillo')::date + p_dias,
+    (now() at time zone 'America/Hermosillo')::date + p_dias + 1, interval '1 day') d
+  where extract(dow from d) <> 0 order by 1 limit 1 $$;
+\set lash '''00000000-0000-0000-0000-0000000000b1'''
+\set clienta '''00000000-0000-0000-0000-0000000000c1'''
+\set otra '''00000000-0000-0000-0000-0000000000c2'''
+\set clasicas '''00000000-0000-0000-0000-000000000051'''
+\set hibridas '''00000000-0000-0000-0000-000000000052'''
+
+-- ===== Visitante sin sesión =====
+select pg_temp.anonima();
+select is_empty('select * from profiles', 'anónima no lee perfiles');
+select throws_ok($$update profiles set role = 'admin'$$, '42501', null, 'anónima no puede volverse admin');
+select throws_ok($$delete from profiles$$, '42501', null, 'anónima no borra perfiles');
+select is_empty('select * from appointments', 'anónima no lee citas');
+select throws_ok($$insert into appointments (customer_name, customer_phone, customer_email, staff_id, service_id, appointment_date, appointment_time, status)
+  values ('X Y', '6621111111', 'x@y.com', '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000051', current_date + 5, '10:00 AM', 'confirmed')$$,
+  '42501', null, 'anónima no inserta citas');
+select throws_ok(format('select book_appointment(%L, %L, current_date + 5, ''10:00'', ''6621111111'')', :clasicas, :lash), '42501', null, 'anónima no reserva');
+select results_eq('select full_name from get_team()', array['Lashista Prueba'], 'el equipo público solo muestra a quien está visible');
+select isnt_empty(format('select * from get_available_slots(%L, %L, %L, %L)', :lash, :clasicas, pg_temp.dia(7), pg_temp.dia(7)), 'anónima ve horarios');
+
+-- ===== Clienta =====
+select pg_temp.entrar('clienta@sirena.test');
+select results_eq('select email from profiles', array['clienta@sirena.test'], 'clienta solo ve su perfil');
+select throws_ok(format($$update profiles set role = 'admin' where id = %L$$, :clienta), '42501', null, 'clienta no se vuelve admin');
+select throws_ok(format($$update profiles set loyalty_points = 9999 where id = %L$$, :clienta), '42501', null, 'clienta no se regala puntos');
+select lives_ok(format($$update profiles set full_name = 'Clienta Nueva' where id = %L$$, :clienta), 'clienta sí edita su nombre');
+select is((select count(*)::int from appointments where user_id <> :clienta), 0, 'clienta no ve citas ajenas');
+select is((select count(*)::int from appointments), 1, 'clienta sí ve sus citas');
+with u as (update appointments set status = 'confirmed' returning 1) select is((select count(*)::int from u), 0, 'clienta no modifica citas directamente');
+select throws_ok(format($$insert into appointments (customer_name, customer_phone, user_id, staff_id, service_id, appointment_date, appointment_time, price_at_booking)
+  values ('X Y', '6621111111', %L, %L, %L, current_date + 5, '10:00 AM', 0)$$, :clienta, :lash, :clasicas), '42501', null, 'clienta no inserta citas directamente');
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('avatars', 'x.png')$$, '42501', null, 'clienta no sube imágenes');
+select throws_ok(format('select staff_book_appointment(%L, %L, current_date + 5, ''10:00'', ''Xx'', ''6621111111'')', :clasicas, :lash), '42501', null, 'clienta no agenda como equipo');
+
+-- Reservar
+create temp table t (id uuid) on commit drop;
+select lives_ok(format('insert into t select book_appointment(%L, %L, %L, ''11:00'', ''(662) 123-4567'', ''hola'')', :clasicas, :lash, pg_temp.dia(7)), 'clienta reserva');
+select results_eq('select status, price_at_booking::int, appointment_time, customer_phone, (ends_at - starts_at) from appointments where id = (select id from t)',
+  $$values ('pending', 550, '11:00 AM', '6621234567', interval '90 minutes')$$, 'precio, estado y duración los pone la base');
+select is_empty(format('select 1 from get_available_slots(%L, %L, %L, %L) where slot_time in (''10:00'', ''11:00'', ''12:00'')', :lash, :clasicas, pg_temp.dia(7), pg_temp.dia(7)),
+  'los horarios que se empalman desaparecen');
+select throws_like(format('select book_appointment(%L, %L, %L, ''12:00'', ''6621234567'')', :clasicas, :lash, pg_temp.dia(7)), '%ya no está disponible%', 'no se puede reservar encimado');
+select throws_like(format('select book_appointment(%L, %L, %L, ''03:00'', ''6621234567'')', :clasicas, :lash, pg_temp.dia(7)), '%ya no está disponible%', 'no se puede reservar fuera de horario');
+select throws_like(format('select book_appointment(%L, %L, %L, ''13:00'', ''123'')', :clasicas, :lash, pg_temp.dia(7)), '%10 dígitos%', 'teléfono inválido');
+select lives_ok(format('select reschedule_my_appointment((select id from t), %L, ''12:00'')', pg_temp.dia(7)), 'reagendar encima de su propio horario funciona');
+select lives_ok('select cancel_my_appointment((select id from t))', 'clienta cancela con anticipación');
+select isnt_empty(format('select 1 from get_available_slots(%L, %L, %L, %L) where slot_time = ''12:00''', :lash, :clasicas, pg_temp.dia(7), pg_temp.dia(7)), 'lo cancelado se vuelve a liberar');
+select throws_like('select cancel_my_appointment((select id from t))', '%ya no se puede modificar%', 'no se cancela dos veces');
+
+-- Reseñas
+select throws_ok(format('insert into reviews (user_id, appointment_id, rating) select %L, id, 5 from t', :clienta), '42501', null, 'no se reseña una cita cancelada');
+select lives_ok(format($$insert into reviews (user_id, appointment_id, rating) select %L, id, 5 from appointments where status = 'completed'$$, :clienta), 'sí se reseña una cita realizada');
+
+-- ===== Otra clienta =====
+select pg_temp.entrar('otra@sirena.test');
+select throws_like('select cancel_my_appointment((select id from t))', '%', 'no se cancela la cita de otra');
+select throws_like($$select cancel_my_appointment((select id from appointments where starts_at::date = (now() at time zone 'America/Hermosillo')::date and status = 'pending'))$$,
+  '%24 horas%', 'se respeta la política de 24 horas');
+select lives_ok(format('select book_appointment(%L, %L, %L, ''16:00'', ''6620000004''), book_appointment(%L, %L, %L, ''10:00'', ''6620000004'')',
+  :hibridas, :lash, pg_temp.dia(9), :hibridas, :lash, pg_temp.dia(9)) , 'reserva dos más');
+
+-- ===== Lashista =====
+select pg_temp.entrar('lashista@sirena.test');
+select ok((select count(*) > 0 from appointments), 'lashista ve su agenda');
+select throws_ok(format($$update profiles set role = 'admin' where id = %L$$, :lash), '42501', null, 'lashista no se vuelve admin');
+select lives_ok(format('select staff_book_appointment(%L, %L, %L, ''13:00'', ''Clienta de Instagram'', ''6629999999'')', :clasicas, :lash, pg_temp.dia(7)), 'lashista agenda a mano');
+select throws_like(format('select staff_book_appointment(%L, %L, %L, ''14:00'', ''Empalmada'', ''6629999999'')', :clasicas, :lash, pg_temp.dia(7)), '%empalma%', 'tampoco el equipo encima citas');
+
+-- ===== Admin =====
+select pg_temp.entrar('admin@sirena.test');
+select is((select count(*)::int from profiles), 4, 'admin ve todos los perfiles');
+select lives_ok(format($$update profiles set role = 'staff' where id = %L$$, :otra), 'admin da de alta lashistas');
+select throws_ok(format($$update profiles set role = 'admin' where id = %L$$, :otra), '42501', null, 'nadie crea admins desde la web');
+select throws_ok($$update profiles set role = 'user' where id = auth.uid()$$, '42501', null, 'admin no se quita su propio rol');
+
+select * from finish();
+rollback;

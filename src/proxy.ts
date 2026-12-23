@@ -12,7 +12,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * request caused MIDDLEWARE_INVOCATION_TIMEOUT (504) on custom domains where
  * the edge-to-Supabase network round trip is slower.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     const host = request.headers.get('host');
     const url = request.nextUrl.clone();
 

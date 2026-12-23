@@ -32,11 +32,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
-# Database schema & migrations
-*.sql
-!supabase_schema.sql
-!supabase_production.sql
+# Supabase: solo el estado local del CLI (las migraciones SÍ se versionan)
+/supabase/.temp
+/supabase/.branches
 
 # vercel
 .vercel
