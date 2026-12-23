@@ -1,9 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 const FAQS = [
-  { q: '¿Cómo reservo una cita?', a: 'Elige uno o varios servicios, después el día y la hora, y confirma con tu cuenta. Puedes cambiar o cancelar en línea hasta 24 horas antes.' },
-  { q: '¿Puedo hacerme varios servicios el mismo día?', a: 'Sí. Agrega todos los que quieras y te mostramos los horarios donde caben juntos. Si los hacen profesionales distintas, reserva una cita con cada una.' },
-  { q: '¿Qué debo avisarles antes de mi cita?', a: 'Cuéntanos en las notas de tu reserva si tienes alergias, ojos sensibles, usas lentes de contacto, estás embarazada o necesitas apoyo para moverte. Si tienes una condición o cirugía reciente en los ojos, consulta primero con tu médico.' },
+  { q: '¿Qué debo avisarles antes de mi cita?', a: 'Si tienes alergias, ojos sensibles, usas lentes de contacto, estás embarazada o necesitas apoyo para moverte: escríbelo en la nota de tu cita. Con una condición o cirugía reciente en los ojos, pregunta antes a tu médico.' },
   { q: '¿Cuánto duran las extensiones de pestañas?', a: 'Depende del cuidado y el ciclo natural de tus pestañas, pero en promedio de 3 a 4 semanas. Recomendamos un retoque cada 2 o 3 semanas para mantenerlas perfectas.' },
   { q: '¿Duele el procedimiento?', a: 'No, es un proceso indoloro. La mayoría de nuestras clientas se relajan e incluso se duermen durante la aplicación.' },
   { q: '¿Puedo bañarme o lavarme la cara?', a: 'Sí, pero evita mojar las pestañas las primeras 24 a 48 horas para que el adhesivo se cure bien. Después puedes lavarte con normalidad.' },
@@ -13,15 +11,15 @@ const FAQS = [
 
 export default function Faq() {
   return (
-    <section id="preguntas" className="section max-w-3xl">
-      <h2 className="section-title">Preguntas frecuentes</h2>
-      <div className="space-y-3">
+    <section id="preguntas" className="section grid gap-x-16 md:grid-cols-[1fr_1.4fr]">
+      <h2 className="section-title">¿Dudas?</h2>
+      <div className="divide-y border-y">
         {FAQS.map(({ q, a }) => (
-          <details key={q} className="card group">
-            <summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-bold [&::-webkit-details-marker]:hidden">
-              {q} <ChevronDown size={20} className="shrink-0 text-primary transition-transform group-open:rotate-180" />
+          <details key={q} className="group">
+            <summary className="flex min-h-18 list-none items-center justify-between gap-4 py-4 text-xl font-bold [&::-webkit-details-marker]:hidden">
+              {q} <Plus size={24} className="shrink-0 text-primary transition-transform group-open:rotate-45" />
             </summary>
-            <p className="px-5 pb-5">{a}</p>
+            <p className="pb-6 text-lg">{a}</p>
           </details>
         ))}
       </div>

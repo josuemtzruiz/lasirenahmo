@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0] — sin publicar
+
+- Diseño nuevo: abre en oscuro, foto de portada grande, servicios como pósters que se tocan para elegir y muchos menos textos
+- Panel pensado para quien agenda por Instagram o WhatsApp: tocar un hueco libre, elegir servicio, nombre y listo
+- Botones para copiar horarios libres, el enlace de reservas y el mensaje de cada cita; WhatsApp se abre con el mensaje escrito, sin GreenAPI
+- El teléfono es opcional al agendar desde el panel y se sugieren clientas anteriores
+- Cambiar de sección en el panel ya no vuelve a cargar la página
+
 ## [2.0.0] — 2026-12-23
 
 ### Nuevo

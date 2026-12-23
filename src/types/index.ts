@@ -75,6 +75,8 @@ export interface Appointment {
   status: AppointmentStatus;
   notes: string | null;
   reminder_sent_at: string | null;
+  /** Llave del enlace para confirmar o cancelar. */
+  confirmation_token: string;
   appointment_services: AppointmentService[];
 }
 

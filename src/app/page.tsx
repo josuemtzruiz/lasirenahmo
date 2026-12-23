@@ -33,8 +33,8 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <SiteHeader />
       <main id="contenido">
-        <Hero />
-        <section id="reservar" aria-label="Reservar" className="section">
+        <Hero categories={categories.filter(c => services.some(s => s.category_id === c.id)).map(c => c.name)} />
+        <section id="reservar" aria-label="Reservar" className="section min-h-[80svh] pt-8 md:pt-16">
           <BookingFlow categories={categories} services={services} team={team} />
         </section>
         <Team team={team} />

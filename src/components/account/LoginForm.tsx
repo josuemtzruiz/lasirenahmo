@@ -90,8 +90,7 @@ export default function LoginForm({ next, onDone, staffOnly }: { next: string; o
         {mode !== 'forgot' && (
           <div>
             <label htmlFor="auth-password" className="label">Contraseña</label>
-            <PasswordInput id="auth-password" name="password" minLength={mode === 'register' ? 8 : undefined} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />
-            {mode === 'register' && <p className="hint">Mínimo 8 caracteres.</p>}
+            <PasswordInput id="auth-password" name="password" minLength={mode === 'register' ? 8 : undefined} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : undefined} />
           </div>
         )}
         <ErrorText>{error}</ErrorText>

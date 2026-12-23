@@ -1,9 +1,9 @@
-import { Loader2 } from 'lucide-react';
+import Lashes from './Lashes';
 
 export default function Loading({ children = 'Cargando…' }: { children?: string }) {
   return (
-    <div role="status" className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
-      <Loader2 className="animate-spin text-primary" size={28} /> {children}
+    <div role="status" className="flex flex-col items-center py-16">
+      <Lashes className="w-24 animate-pulse" /> <span className="sr-only">{children}</span>
     </div>
   );
 }

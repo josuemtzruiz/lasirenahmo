@@ -1,33 +1,27 @@
 import Link from 'next/link';
-import { CalendarPlus, Check, MapPin } from 'lucide-react';
+import { CalendarPlus, Navigation } from 'lucide-react';
+import Lashes from '@/components/ui/Lashes';
 import { totals } from '@/lib/booking';
-import { formatDay, formatPrice, formatTime, googleCalendarUrl } from '@/lib/dates';
+import { googleCalendarUrl } from '@/lib/dates';
 import { DIRECTIONS_URL } from '@/lib/site';
 import type { Service } from '@/types';
+import Summary from './Summary';
 
 export default function BookingDone({ services, staffName, date, time, onAgain }: {
   services: Service[]; staffName: string; date: string; time: string; onAgain: () => void;
 }) {
-  const { price, minutes } = totals(services);
   const names = services.map(s => s.name).join(' + ');
   return (
-    <div className="mx-auto max-w-md text-center">
-      <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blush text-teal"><Check size={32} /></span>
-      <h2 className="mb-2 text-3xl font-bold" role="status">¡Tu lugar está apartado!</h2>
-      <p className="mb-6">Antes de tu cita te mandamos un WhatsApp para confirmar que vienes.</p>
-      <div className="card mb-6 p-6">
-        <p className="text-xl font-bold text-primary">{names}</p>
-        <p className="text-muted-foreground">con {staffName}</p>
-        <p className="mt-4 text-lg font-bold first-letter:uppercase">{formatDay(date)}</p>
-        <p className="text-lg font-bold">{formatTime(time)}</p>
-        <p className="mt-4 border-t pt-4">Pagas en el estudio: <strong>{formatPrice(price)}</strong></p>
+    <div className="mx-auto max-w-lg">
+      <Lashes className="mb-2 w-28" />
+      <h2 className="section-title" role="status">¡Te esperamos!</h2>
+      <Summary services={services} staffName={staffName} date={date} time={time} />
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <a href={googleCalendarUrl(names, date, time, totals(services).minutes)} target="_blank" rel="noopener noreferrer" className="btn-primary px-3"><CalendarPlus size={18} /> Calendario</a>
+        <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn-primary px-3"><Navigation size={18} /> Cómo llegar</a>
+        <Link href="/perfil" className="btn-outline px-3">Mis citas</Link>
+        <button type="button" onClick={onAgain} className="btn-outline px-3">Otra cita</button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <a href={googleCalendarUrl(names, date, time, minutes)} target="_blank" rel="noopener noreferrer" className="btn-outline px-3"><CalendarPlus size={18} /> A mi calendario</a>
-        <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn-outline px-3"><MapPin size={18} /> Cómo llegar</a>
-      </div>
-      <Link href="/perfil" className="btn-primary mt-3 w-full">Ver mis citas</Link>
-      <button type="button" onClick={onAgain} className="btn-quiet mt-3">Reservar otra cita</button>
     </div>
   );
 }

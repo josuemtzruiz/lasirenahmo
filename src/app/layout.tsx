@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import Providers from '@/components/layout/Providers';
-import { outfit, playfair } from '@/lib/fonts';
+import { bodoni, outfit } from '@/lib/fonts';
 import { SITE } from '@/lib/site';
 import './globals.css';
 
 // Sin maximumScale: quien necesita hacer zoom debe poder hacerlo.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fff9fa' },
-    { media: '(prefers-color-scheme: dark)', color: '#1b1117' },
-  ],
+  themeColor: '#14070e',
 };
 
 export const metadata: Metadata = {
@@ -22,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX" suppressHydrationWarning data-scroll-behavior="smooth" className={`${outfit.variable} ${playfair.variable}`}>
+    <html lang="es-MX" suppressHydrationWarning data-scroll-behavior="smooth" className={`${outfit.variable} ${bodoni.variable}`}>
       <body><Providers>{children}</Providers></body>
     </html>
   );

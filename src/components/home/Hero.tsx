@@ -1,14 +1,22 @@
-import { Instagram } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowDown, Instagram } from 'lucide-react';
+import portada from '@/assets/portada.jpg';
 import { SITE } from '@/lib/site';
 
-export default function Hero() {
+export default function Hero({ categories }: { categories: string[] }) {
   return (
-    <section className="bg-gradient-to-b from-blush to-background px-4 py-20 text-center md:py-28">
-      <h1 className="text-5xl font-bold md:text-7xl">La <span className="italic text-primary">Sirena</span></h1>
-      <p className="mx-auto mb-8 mt-4 max-w-md text-lg md:text-xl">Pestañas y belleza en Hermosillo. Elige tu servicio y aparta tu lugar en línea.</p>
-      <div className="flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="#reservar" className="btn-primary px-10 text-lg">Reservar cita</a>
-        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="btn-outline"><Instagram size={20} /> Ver trabajos</a>
+    <section className="relative isolate flex min-h-[calc(100svh-4.25rem)] items-end overflow-hidden">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[76%] overflow-hidden md:h-full">
+        <Image src={portada} alt="Acercamiento a un ojo con extensiones de pestañas" fill priority placeholder="blur" sizes="100vw" className="animate-portada object-cover object-[50%_56%]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 via-25% to-transparent to-60% md:via-background/60 md:via-35% md:to-90%" />
+      </div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-10 md:pb-16">
+        <h1 className="text-[clamp(4.75rem,23vw,13rem)] leading-[0.78]">La Sirena</h1>
+        <p className="mb-7 mt-6 text-lg font-bold md:text-2xl">{categories.join(' · ')}<br />Hermosillo, Sonora</p>
+        <div className="flex items-center gap-3">
+          <a href="#reservar" className="btn-primary min-h-16 flex-1 text-xl sm:flex-none sm:px-14">Reservar <ArrowDown size={22} /></a>
+          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram de La Sirena" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-foreground text-background"><Instagram size={26} /></a>
+        </div>
       </div>
     </section>
   );

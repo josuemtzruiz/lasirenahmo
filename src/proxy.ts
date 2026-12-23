@@ -18,4 +18,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/admin/dashboard', '/perfil', '/api/reminders/send'] };
+export const config = { matcher: ['/admin/dashboard', '/perfil'] };

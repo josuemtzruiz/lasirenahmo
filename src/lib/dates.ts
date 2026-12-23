@@ -10,8 +10,9 @@ import { DIRECTIONS_URL, FULL_ADDRESS, SITE } from './site';
 /** "2026-12-24" → "jueves 24 de diciembre" */
 export const formatDay = (date: string) => format(parseISO(date), "EEEE d 'de' MMMM", { locale: es });
 
-/** "2026-12-24" → "24 dic 2026" */
-export const formatDayShort = (date: string) => format(parseISO(date), 'd MMM yyyy', { locale: es });
+/** "2026-12-24" → "24 dic", con el año solo si no es el actual */
+export const formatDayShort = (date: string) =>
+  format(parseISO(date), date.slice(0, 4) === studioToday().slice(0, 4) ? 'd MMM' : 'd MMM yyyy', { locale: es });
 
 /** "13:30:00" o "2026-12-24T13:30:00" → "1:30 PM" */
 export function formatTime(time: string): string {

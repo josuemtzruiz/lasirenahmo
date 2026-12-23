@@ -9,7 +9,7 @@ export default function SiteFooter() {
         <Link href="/privacy" className="link py-2.5">Aviso de privacidad</Link>
         <Link href="/terms" className="link py-2.5">Términos del servicio</Link>
       </nav>
-      <p className="text-muted-foreground">© {new Date().getFullYear()} {SITE.name}. Este sitio solo usa las cookies necesarias para tu sesión.</p>
+      <p className="text-muted-foreground">© {new Date().getFullYear()} {SITE.name}</p>
     </footer>
   );
 }

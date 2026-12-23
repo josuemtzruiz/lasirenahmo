@@ -15,8 +15,8 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#b0185b",
-  "background_color": "#fff9fa",
+  "theme_color": "#14070e",
+  "background_color": "#14070e",
   "display": "standalone",
   "description": "Reserva tu cita en La Sirena, Hermosillo.",
   "start_url": "/",

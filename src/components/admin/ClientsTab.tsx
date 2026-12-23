@@ -1,15 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Phone } from 'lucide-react';
+import { CalendarPlus, ChevronDown } from 'lucide-react';
 import Loading from '@/components/ui/Loading';
-import { formatPhone } from '@/lib/phone';
 import type { Appointment } from '@/types';
 import AppointmentRow from './AppointmentRow';
+import type { NewAppointmentStart } from './NewAppointmentDialog';
 import { useAppointments } from './queries';
 
+const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 /** Clientas según sus citas del último año. */
-export default function ClientsTab({ onOpen }: { onOpen: (a: Appointment) => void }) {
+export default function ClientsTab({ onOpen, onNew }: { onOpen: (a: Appointment) => void; onNew: (start: NewAppointmentStart) => void }) {
   const { data = [], isPending } = useAppointments();
   const [search, setSearch] = useState('');
   if (isPending) return <Loading />;
@@ -19,21 +21,24 @@ export default function ClientsTab({ onOpen }: { onOpen: (a: Appointment) => voi
     const key = a.user_id ?? (a.customer_phone || a.customer_name);
     groups.set(key, [...(groups.get(key) ?? []), a]);
   }
-  const query = search.trim().toLowerCase();
-  const clients = [...groups.entries()].filter(([, [last]]) => `${last.customer_name} ${last.customer_phone} ${last.customer_email}`.toLowerCase().includes(query));
+  const query = plain(search.trim());
+  const clients = [...groups.entries()].filter(([, [last]]) => plain(`${last.customer_name} ${last.customer_phone} ${last.customer_email}`).includes(query));
 
   return (
-    <div className="space-y-5">
-      <input type="search" aria-label="Buscar clienta" placeholder="Nombre, teléfono o correo" value={search} onChange={e => setSearch(e.target.value)} className="field" />
-      {clients.length === 0 && <p className="card p-8 text-center">No encontramos clientas.</p>}
+    <div className="space-y-3">
+      <input type="search" aria-label="Buscar clienta" placeholder="Buscar nombre o teléfono" value={search} onChange={e => setSearch(e.target.value)} className="field mb-3" />
+      {clients.length === 0 && <p className="py-10 text-center">Nadie por aquí.</p>}
       {clients.map(([key, visits]) => (
-        <details key={key} className="card group overflow-hidden">
-          <summary className="flex min-h-16 list-none items-center gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1"><strong className="block">{visits[0].customer_name}</strong><span className="text-muted-foreground">{visits.length} {visits.length === 1 ? 'cita' : 'citas'} en el último año</span></span>
-            <ChevronDown size={20} className="text-primary transition-transform group-open:rotate-180" />
+        <details key={key} className="group rounded-3xl bg-card">
+          <summary className="flex min-h-18 list-none items-center gap-4 px-5 [&::-webkit-details-marker]:hidden">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-xl font-bold text-on-primary">{visits[0].customer_name[0]}</span>
+            <span className="min-w-0 flex-1"><strong className="block truncate text-lg">{visits[0].customer_name}</strong><span className="text-muted-foreground">{visits.length} {visits.length === 1 ? 'cita' : 'citas'}</span></span>
+            <ChevronDown size={22} className="text-primary transition-transform group-open:rotate-180" />
           </summary>
-          {visits[0].customer_phone && <a href={`tel:${visits[0].customer_phone}`} className="btn-quiet ml-2"><Phone size={18} /> {formatPhone(visits[0].customer_phone)}</a>}
-          <ul className="divide-y border-t">{visits.map(a => <AppointmentRow key={a.id} appointment={a} showDate onOpen={() => onOpen(a)} />)}</ul>
+          <div className="px-3 pb-3">
+            <button type="button" onClick={() => onNew({ from: visits[0] })} className="btn-primary mb-1 w-full"><CalendarPlus size={18} /> Agendar</button>
+            <ul>{visits.map(a => <AppointmentRow key={a.id} appointment={a} showDate onOpen={() => onOpen(a)} />)}</ul>
+          </div>
         </details>
       ))}
     </div>

@@ -7,6 +7,7 @@ import { es } from 'date-fns/locale';
 import { CalendarDays, CalendarOff, ChevronLeft, ChevronRight } from 'lucide-react';
 import Loading from '@/components/ui/Loading';
 import { formatDay, formatTime, studioToday } from '@/lib/dates';
+import { SITE } from '@/lib/site';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 
@@ -55,7 +56,7 @@ export default function SlotPicker({ source, date, time, onChange }: SlotPickerP
       <div className="flex flex-col items-center gap-2 py-12 text-center">
         <CalendarOff size={36} className="text-primary" />
         <p className="font-bold">Sin horarios disponibles por ahora</p>
-        <p className="text-muted-foreground">Escríbenos por Instagram y buscamos un espacio.</p>
+        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="btn-primary mt-2">Escríbenos por Instagram</a>
       </div>
     );
   }
@@ -64,10 +65,12 @@ export default function SlotPicker({ source, date, time, onChange }: SlotPickerP
   const quickDays = days.slice(0, QUICK_DAYS);
   if (date && byDay.has(date) && !quickDays.includes(date)) quickDays.push(date);
 
-  const times = date ? byDay.get(date) ?? [] : [];
+  // Sin elegir nada ya se ven los horarios del primer día libre.
+  const day = date ?? days[0];
+  const times = byDay.get(day) ?? [];
   const groups = [
-    { label: 'Por la mañana', times: times.filter(t => t < '12:00') },
-    { label: 'Por la tarde', times: times.filter(t => t >= '12:00') },
+    { label: 'Mañana', times: times.filter(t => t < '12:00') },
+    { label: 'Tarde', times: times.filter(t => t >= '12:00') },
   ].filter(g => g.times.length > 0);
 
   const pickDay = (day: string) => { onChange(day, null); setMonth(null); };
@@ -76,21 +79,21 @@ export default function SlotPicker({ source, date, time, onChange }: SlotPickerP
     <div className="space-y-6">
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="text-lg font-bold first-letter:uppercase">{date ? formatDay(date) : 'Elige un día'}</h3>
+          <h3 className="text-xl first-letter:uppercase">{formatDay(day)}</h3>
           <button type="button" aria-expanded={!!month} className="btn-quiet -mr-2 shrink-0"
-            onClick={() => setMonth(month ? null : startOfMonth(parseISO(date ?? days[0])))}>
-            <CalendarDays size={18} /> {month ? 'Próximos días' : 'Ver el mes'}
+            onClick={() => setMonth(month ? null : startOfMonth(parseISO(day)))}>
+            <CalendarDays size={18} /> {month ? 'Días' : 'Mes'}
           </button>
         </div>
         {month ? (
-          <MonthGrid month={month} setMonth={setMonth} days={days} selected={date} onSelect={pickDay} />
+          <MonthGrid month={month} setMonth={setMonth} days={days} selected={day} onSelect={pickDay} />
         ) : (
           <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-3 pt-1">
             {quickDays.map(d => (
-              <button key={d} type="button" aria-pressed={d === date} onClick={() => pickDay(d)}
-                className="flex h-20 w-17 shrink-0 snap-start flex-col items-center justify-center rounded-2xl border border-field bg-card text-sm hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary">
+              <button key={d} type="button" aria-pressed={d === day} onClick={() => pickDay(d)}
+                className="flex h-24 w-18 shrink-0 snap-start flex-col items-center justify-center rounded-3xl bg-blush text-sm transition hover:ring-2 hover:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary">
                 <span className="font-bold">{d === studioToday() ? 'hoy' : format(parseISO(d), 'EEE', { locale: es })}</span>
-                <span className="text-xl font-bold leading-tight">{Number(d.slice(8))}</span>
+                <span className="font-heading text-3xl font-bold leading-none">{Number(d.slice(8))}</span>
                 <span>{format(parseISO(d), 'MMM', { locale: es })}</span>
               </button>
             ))}
@@ -98,14 +101,14 @@ export default function SlotPicker({ source, date, time, onChange }: SlotPickerP
         )}
       </div>
 
-      {date && groups.length === 0 && <p className="py-4 text-center">Ese día ya se llenó. Prueba con otro.</p>}
+      {groups.length === 0 && <p className="py-4 text-center">Ese día ya se llenó. Prueba con otro.</p>}
       {groups.map(group => (
         <div key={group.label}>
           <h4 className="mb-2 font-bold text-muted-foreground">{group.label}</h4>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {group.times.map(t => (
-              <button key={t} type="button" aria-pressed={t === time} onClick={() => onChange(date!, t)}
-                className="min-h-12 rounded-xl border border-field bg-card font-bold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary">
+              <button key={t} type="button" aria-pressed={date === day && t === time} onClick={() => onChange(day, t)}
+                className="min-h-14 rounded-2xl bg-blush text-lg font-bold transition hover:ring-2 hover:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary">
                 {formatTime(t)}
               </button>
             ))}

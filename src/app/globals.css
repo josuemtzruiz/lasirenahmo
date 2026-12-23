@@ -3,41 +3,43 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Colores. Todo texto cumple contraste AA (4.5:1) sobre background, card y blush, en claro y oscuro.
- * `primary` es para acciones y enlaces; `on-primary`, el texto que va encima.
+ * Colores. El sitio abre en oscuro; el claro es opcional.
+ * Todo texto cumple contraste AA (4.5:1) sobre background, card y blush.
  */
 @theme {
-  --color-background: #fff9fa;
-  --color-card: #ffffff;
-  --color-blush: #fde8ef;
-  --color-foreground: #2b1720;
-  --color-muted-foreground: #6b5560;
-  --color-primary: #b0185b;
+  --color-background: #ffffff;
+  --color-card: #fff1f6;
+  --color-blush: #ffdce9;
+  --color-foreground: #26040f;
+  --color-muted-foreground: #6d4555;
+  --color-primary: #c0105c;
   --color-on-primary: #ffffff;
   --color-teal: #0f6e6e;
   --color-danger: #b42318;
   --color-star: #b45309;
-  --color-border: #ebd5dd;
-  --color-field: #957a86;
+  --color-border: #f3c6d7;
+  --color-field: #a07687;
 
   --font-body: "Outfit", ui-sans-serif, system-ui;
-  --font-heading: "Playfair Display", ui-serif, Georgia, serif;
+  --font-heading: "Bodoni Moda", ui-serif, Georgia, serif;
+  --animate-portada: portada 14s ease-out both;
+  @keyframes portada { from { transform: scale(1.12); } }
 }
 
 .dark {
   color-scheme: dark;
-  --color-background: #1b1117;
-  --color-card: #271920;
-  --color-blush: #3b202d;
-  --color-foreground: #fbeff4;
-  --color-muted-foreground: #cdb3be;
-  --color-primary: #f7a1c4;
-  --color-on-primary: #3a0a20;
+  --color-background: #14070e;
+  --color-card: #230f19;
+  --color-blush: #3d172a;
+  --color-foreground: #fff0f6;
+  --color-muted-foreground: #d9b3c4;
+  --color-primary: #ff6cab;
+  --color-on-primary: #2b0315;
   --color-teal: #7fd1cb;
-  --color-danger: #fda29b;
-  --color-star: #fbbf24;
-  --color-border: #4a3540;
-  --color-field: #9a7f8b;
+  --color-danger: #ff9c94;
+  --color-star: #ffc94d;
+  --color-border: #48202f;
+  --color-field: #9c6f82;
 }
 
 @layer base {
@@ -45,7 +47,7 @@
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   html:has(dialog[open]) { overflow: hidden; }
   body { @apply bg-background text-foreground font-body antialiased; }
-  h1, h2, h3 { font-family: var(--font-heading); }
+  h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
   button:not(:disabled), select, summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
@@ -69,12 +71,12 @@
   .chip { @apply inline-flex min-h-11 items-center rounded-full border border-field bg-card px-4 text-sm font-bold whitespace-nowrap hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary; }
   /* 16 px: iPhone no hace zoom solo al escribir. */
   .field { @apply min-h-12 w-full rounded-xl border border-field bg-card px-4 py-2.5 text-base; }
-  .section { @apply mx-auto max-w-5xl px-4 py-16 md:py-20; }
-  .section-title { @apply mb-10 text-center text-3xl font-bold md:text-4xl; }
+  .section { @apply mx-auto max-w-6xl px-4 py-16 md:py-24; }
+  .section-title { @apply mb-8 text-5xl leading-[0.95] md:mb-12 md:text-7xl; }
 }
 
 /* 48 px de alto: cómodo con uñas largas, manos temblorosas o el celular en una mano. */
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-2.5 text-center font-bold transition-colors
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-bold transition active:scale-[0.97]
     disabled:cursor-not-allowed disabled:opacity-60;
 }

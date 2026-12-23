@@ -79,7 +79,7 @@ function StaffSchedule({ staffId }: { staffId: string }) {
   };
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-2">
+    <div className="grid items-start gap-8 *:min-w-0 lg:grid-cols-2">
       <div className="lg:col-span-2 empty:hidden"><ErrorText>{error}</ErrorText></div>
       <section>
         <h2 className="mb-3 text-xl font-bold">Cada semana</h2>
@@ -95,9 +95,9 @@ function StaffSchedule({ staffId }: { staffId: string }) {
               </div>
               {shifts.filter(s => s.day_of_week === day).map(s => (
                 <div key={s.id} className="mt-2 flex items-center gap-2">
-                  <input type="time" key={`${s.id}${s.start_time}`} aria-label={`${DAYS[day]}: entrada`} defaultValue={s.start_time.slice(0, 5)} onBlur={e => saveShift(s, 'start_time', e.target.value)} className="field px-2" />
+                  <input type="time" key={`${s.id}${s.start_time}`} aria-label={`${DAYS[day]}: entrada`} defaultValue={s.start_time.slice(0, 5)} onBlur={e => saveShift(s, 'start_time', e.target.value)} className="field min-w-0 px-2" />
                   <span>a</span>
-                  <input type="time" key={`${s.id}${s.end_time}`} aria-label={`${DAYS[day]}: salida`} defaultValue={s.end_time.slice(0, 5)} onBlur={e => saveShift(s, 'end_time', e.target.value)} className="field px-2" />
+                  <input type="time" key={`${s.id}${s.end_time}`} aria-label={`${DAYS[day]}: salida`} defaultValue={s.end_time.slice(0, 5)} onBlur={e => saveShift(s, 'end_time', e.target.value)} className="field min-w-0 px-2" />
                   <button type="button" disabled={busy} aria-label={`Quitar turno del ${DAYS[day]}`} className="btn-icon text-danger"
                     onClick={() => change(() => supabase.from('business_availability').delete().eq('id', s.id).throwOnError(), 'Turno quitado.')}><Trash2 size={18} /></button>
                 </div>

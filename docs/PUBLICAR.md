@@ -43,7 +43,7 @@ Settings → Environment Variables, para Production. Después de cambiarlas hay 
 | `CRON_SECRET` | Una clave larga al azar (`openssl rand -hex 32`) |
 | `GREEN_API_ID_INSTANCE`, `GREEN_API_API_TOKEN` | GreenAPI → tu instancia: `idInstance` y `apiTokenInstance` |
 
-Las cuatro últimas solo se usan para los WhatsApp; las reservas funcionan sin ellas.
+Las cuatro últimas solo se usan para el recordatorio diario automático. Las reservas y los botones de WhatsApp del panel funcionan sin ellas.
 
 ## Supabase
 

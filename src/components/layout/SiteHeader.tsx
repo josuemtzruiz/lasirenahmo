@@ -14,7 +14,6 @@ import ThemeToggle from './ThemeToggle';
 const LINKS = [
   { href: '/#reservar', label: 'Servicios' },
   { href: '/#equipo', label: 'Equipo' },
-  { href: '/#preguntas', label: 'Preguntas' },
   { href: '/#ubicacion', label: 'Ubicación' },
 ];
 
@@ -30,11 +29,11 @@ export default function SiteHeader({ showLogout }: { showLogout?: boolean }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
       <a href="#contenido" className="btn-primary absolute left-2 top-2 z-50 -translate-y-24 focus:translate-y-0">Saltar al contenido</a>
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5">
-        <Link href="/" className="flex items-center gap-2.5 font-heading text-xl font-bold">
-          <Image src="/web-app-manifest-192x192.png" alt="" width={40} height={40} className="rounded-xl" priority /> La Sirena
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
+        <Link href="/" className="flex items-center gap-2.5 font-heading text-2xl font-bold">
+          <Image src="/web-app-manifest-192x192.png" alt="" width={40} height={40} className="rounded-full" priority /> La Sirena
         </Link>
         <nav aria-label="Principal" className="hidden gap-1 md:flex">
           {LINKS.map(l => <Link key={l.href} href={l.href} className="rounded-xl px-3 py-2.5 font-bold hover:bg-blush">{l.label}</Link>)}

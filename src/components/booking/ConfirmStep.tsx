@@ -3,6 +3,7 @@
 import type { FormEvent } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { MessageCircleHeart } from 'lucide-react';
 import LoginForm from '@/components/account/LoginForm';
 import ErrorText from '@/components/ui/ErrorText';
 import Loading from '@/components/ui/Loading';
@@ -22,8 +23,8 @@ export default function ConfirmStep({ onBook }: { onBook: (phone: string, notes:
 
   if (user === null) {
     return (
-      <div className="card mx-auto max-w-lg p-6">
-        <p className="mb-6">Entra o crea tu cuenta para apartar tu lugar. <strong>Lo que elegiste sigue aquí.</strong></p>
+      <div>
+        <h3 className="mb-5 text-3xl">Entra para apartarla</h3>
         <LoginForm next="/#reservar" />
       </div>
     );
@@ -41,28 +42,23 @@ export default function ConfirmStep({ onBook }: { onBook: (phone: string, notes:
   };
 
   return (
-    <form onSubmit={submit} className="card mx-auto max-w-lg space-y-5 p-6">
+    <form onSubmit={submit} className="space-y-5">
       <div>
         <label htmlFor="book-name" className="label">Tu nombre</label>
         <input id="book-name" name="name" required minLength={2} maxLength={100} autoComplete="name" defaultValue={profile?.full_name ?? ''} className="field" />
       </div>
       <div>
         <label htmlFor="book-phone" className="label">WhatsApp</label>
-        <PhoneInput id="book-phone" name="phone" required defaultValue={profile?.phone ?? ''} aria-describedby="book-phone-hint" />
-        <p id="book-phone-hint" className="hint">10 dígitos. Solo lo usamos para tu cita.</p>
+        <PhoneInput id="book-phone" name="phone" required defaultValue={profile?.phone ?? ''} />
       </div>
-      <div>
-        <label htmlFor="book-notes" className="label">¿Algo que debamos cuidar? <span className="font-normal">(opcional)</span></label>
-        <textarea id="book-notes" name="notes" rows={3} maxLength={500} aria-describedby="book-notes-hint" className="field" />
-        <p id="book-notes-hint" className="hint">
-          Por ejemplo: alergias, ojos sensibles, lentes de contacto, embarazo o si necesitas apoyo para moverte. Si lo escribes, aceptas que lo usemos únicamente para atenderte.
-        </p>
-      </div>
-      <p className="rounded-xl bg-blush p-4">Pagas en el estudio. Puedes cambiar o cancelar en línea hasta <strong>24 horas antes</strong>.</p>
+      <details>
+        <summary className="btn-quiet list-none px-0 hover:bg-transparent [&::-webkit-details-marker]:hidden"><MessageCircleHeart size={20} /> Agregar una nota</summary>
+        <textarea name="notes" aria-label="Nota para tu cita" rows={3} maxLength={500} placeholder="Alergias, ojos sensibles, embarazo…" className="field mt-2" />
+      </details>
       <ErrorText>{error}</ErrorText>
-      <button type="submit" disabled={busy} className="btn-primary w-full">{busy ? 'Apartando tu lugar…' : 'Reservar mi cita'}</button>
+      <button type="submit" disabled={busy} className="btn-primary min-h-16 w-full text-xl">{busy ? 'Apartando…' : 'Apartar mi lugar'}</button>
       <p className="text-center text-sm text-muted-foreground">
-        Al reservar aceptas los <Link href="/terms" target="_blank" className="link">Términos</Link> y el <Link href="/privacy" target="_blank" className="link">Aviso de privacidad</Link>.
+        Pagas en el estudio. Cancela gratis hasta 24 h antes.<br />Al apartar aceptas los <Link href="/terms" target="_blank" className="link">Términos</Link> y el <Link href="/privacy" target="_blank" className="link">Aviso de privacidad</Link>.
       </p>
     </form>
   );
