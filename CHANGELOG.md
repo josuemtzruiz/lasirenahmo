@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.2.1] — sin publicar
+## [2.2.1] — 2026-12-23
 
 - Máximo 3 citas próximas por cuenta: antes se saltaba confirmando cada una con su propio enlace
 - Los horarios libres se calculan unas 5 veces más rápido
