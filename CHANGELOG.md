@@ -3,6 +3,7 @@
 ## [2.1.0] — sin publicar
 
 - Diseño nuevo: abre en oscuro, foto de portada grande, servicios como pósters que se tocan para elegir y muchos menos textos
+- Pestañas animadas: aletean suave y crecen conforme avanza la reserva
 - Panel pensado para quien agenda por Instagram o WhatsApp: tocar un hueco libre, elegir servicio, nombre y listo
 - Botones para copiar horarios libres, el enlace de reservas y el mensaje de cada cita; WhatsApp se abre con el mensaje escrito, sin GreenAPI
 - El teléfono es opcional al agendar desde el panel y se sugieren clientas anteriores

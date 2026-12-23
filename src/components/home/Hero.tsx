@@ -7,7 +7,7 @@ export default function Hero({ categories }: { categories: string[] }) {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-4.25rem)] items-end overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[76%] overflow-hidden md:h-full">
-        <Image src={portada} alt="Acercamiento a un ojo con extensiones de pestañas" fill priority placeholder="blur" sizes="100vw" className="animate-portada object-cover object-[50%_56%]" />
+        <Image src={portada} alt="Acercamiento a un ojo con extensiones de pestañas" fill priority placeholder="blur" sizes="100vw" className="animate-portada object-cover object-[50%_56%] md:object-[50%_68%]" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 via-25% to-transparent to-60% md:via-background/60 md:via-35% md:to-90%" />
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 pb-10 md:pb-16">

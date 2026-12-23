@@ -1,9 +1,9 @@
-import Lashes from './Lashes';
+import Lashes from '@/components/lashes/Lashes';
 
 export default function Loading({ children = 'Cargando…' }: { children?: string }) {
   return (
     <div role="status" className="flex flex-col items-center py-16">
-      <Lashes className="w-24 animate-pulse" /> <span className="sr-only">{children}</span>
+      <Lashes restless className="w-28" /> <span className="sr-only">{children}</span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Lashes from '@/components/ui/Lashes';
+import Lashes from '@/components/lashes/Lashes';
 import type { ServiceImage } from '@/types';
 
 /** Foto que llena su contenedor (que debe ser `relative`), o el dibujo de pestañas si todavía no hay. */
