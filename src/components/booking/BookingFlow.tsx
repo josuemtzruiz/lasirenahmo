@@ -2,7 +2,6 @@
 
 import { ArrowRight, ChevronLeft } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import Lashes from '@/components/lashes/Lashes';
 import { teamFor, totals } from '@/lib/booking';
 import { formatDuration, formatPrice } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
@@ -54,7 +53,6 @@ export default function BookingFlow({ categories, services, team }: { categories
 
   return (
     <div className={step === 'services' ? undefined : 'mx-auto max-w-2xl'}>
-      <Lashes progress={index === 0 ? 0.15 + Math.min(chosen.length, 2) * 0.15 : (index + 0.4) / steps.length} className="mb-4 w-52" />
       <h2 className="section-title"><span className="sr-only">Paso {index + 1} de {steps.length}: </span>{TITLES[step]}</h2>
 
       {step !== 'services' && (

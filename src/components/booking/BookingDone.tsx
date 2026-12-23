@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { CalendarPlus, Navigation } from 'lucide-react';
-import Lashes from '@/components/lashes/Lashes';
 import { totals } from '@/lib/booking';
 import { googleCalendarUrl } from '@/lib/dates';
 import { DIRECTIONS_URL } from '@/lib/site';
@@ -13,7 +12,6 @@ export default function BookingDone({ services, staffName, date, time, onAgain }
   const names = services.map(s => s.name).join(' + ');
   return (
     <div className="mx-auto max-w-lg">
-      <Lashes className="mb-4 w-52" />
       <h2 className="section-title" role="status">¡Te esperamos!</h2>
       <Summary services={services} staffName={staffName} date={date} time={time} />
       <div className="mt-4 grid grid-cols-2 gap-3">
