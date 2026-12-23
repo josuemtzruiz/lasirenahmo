@@ -1,86 +1,24 @@
-const getConfig = () => {
-  const idInstance = process.env.GREEN_API_ID_INSTANCE
-  const apiToken = process.env.GREEN_API_API_TOKEN
-  const apiUrl = process.env.GREEN_API_URL || 'https://api.greenapi.com'
-  return { idInstance, apiToken, apiUrl }
-}
+import { toInternationalFormat } from './phone';
 
-async function apiFetch(url: string, init?: RequestInit) {
-  const response = await fetch(url, init)
-  let data: any = null
+/** Envía un WhatsApp con GreenAPI. Regresa el motivo si falla. En desarrollo, sin llaves, solo lo imprime. */
+export async function sendWhatsApp(phone: string, message: string): Promise<{ error?: string }> {
+  const { GREEN_API_ID_INSTANCE: id, GREEN_API_API_TOKEN: token, GREEN_API_URL: base = 'https://api.greenapi.com' } = process.env;
+  if (!id || !token) {
+    if (process.env.NODE_ENV === 'production') return { error: 'Falta configurar WhatsApp (GreenAPI).' };
+    console.warn(`[WhatsApp de prueba] ${phone}\n${message}`);
+    return {};
+  }
   try {
-    data = await response.json()
+    const response = await fetch(`${base}/waInstance${id}/sendMessage/${token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId: `${toInternationalFormat(phone)}@c.us`, message }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.ok) return {};
+    if (response.status === 466) return { error: 'Se alcanzó el límite del plan de GreenAPI (el gratuito solo permite 3 contactos al mes).' };
+    return { error: `WhatsApp no aceptó el mensaje (código ${response.status}).` };
   } catch {
-    data = null
-  }
-  if (!response.ok && !data) {
-    return { status: response.status, data: { message: `HTTP ${response.status}` } }
-  }
-  return { status: response.status, data }
-}
-
-export async function checkWhatsAppNumber(phone: string): Promise<{
-  exists: boolean
-  error?: string
-}> {
-  const { idInstance, apiToken, apiUrl } = getConfig()
-  if (!idInstance || !apiToken) {
-    return { exists: false, error: 'GreenAPI no configurado' }
-  }
-
-  try {
-    const { status, data } = await apiFetch(
-      `${apiUrl}/waInstance${idInstance}/checkWhatsapp/${apiToken}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phoneNumber: phone.replace(/\D/g, '') }),
-      }
-    )
-    if (status !== 200) {
-      return { exists: false, error: data?.message || `Error de validación (HTTP ${status})` }
-    }
-    return { exists: !!data?.existsWhatsapp }
-  } catch (error) {
-    return { exists: false, error: error instanceof Error ? error.message : 'Error de red' }
-  }
-}
-
-export async function sendWhatsApp(params: {
-  to: string
-  message: string
-}): Promise<{ success: boolean; error?: string }> {
-  const { idInstance, apiToken, apiUrl } = getConfig()
-
-  if (!idInstance || !apiToken) {
-    return { success: false, error: 'GreenAPI no configurado' }
-  }
-
-  try {
-    const { status, data } = await apiFetch(
-      `${apiUrl}/waInstance${idInstance}/sendMessage/${apiToken}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chatId: `${params.to}@c.us`,
-          message: params.message,
-        }),
-      }
-    )
-
-    if (status === 200 && data?.idMessage) return { success: true }
-
-    if (status === 466) {
-      const desc = data?.correspondentsStatus?.description
-        || data?.invokeStatus?.description
-        || 'Límite del plan GreenAPI alcanzado (solo 3 contactos/mes en el plan gratis). Cambia al plan Business o a 360dialog.'
-      return { success: false, error: desc }
-    }
-
-    const message = data?.message || data?.details || data?.error || `HTTP ${status}`
-    return { success: false, error: message }
-  } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Error de red' }
+    return { error: 'No hubo respuesta de WhatsApp. Intenta de nuevo.' };
   }
 }

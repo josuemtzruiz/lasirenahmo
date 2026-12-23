@@ -1,7 +1,7 @@
-# Supabase
+# Base de datos
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+- `migrations/`: se aplican en orden y no se editan una vez publicadas.
+- `seed.sql`: datos falsos, solo para la base local.
+- `tests/`: `npm run db:test`.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
-
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Guía de uso en el [README principal](../README.md); para producción, [docs/PUBLICAR.md](../docs/PUBLICAR.md).

@@ -1,11 +1,12 @@
 -- Datos FALSOS solo para desarrollo local. `supabase db push` no los sube.
--- Cuentas (contraseña: sirena123): admin@sirena.test, lashista@sirena.test, clienta@sirena.test, otra@sirena.test
+-- Cuentas (contraseña: sirena123): admin@sirena.test, lashista@sirena.test, maquillista@sirena.test, clienta@sirena.test, otra@sirena.test
 do $$
 declare u record;
 begin
   for u in select * from (values
     ('00000000-0000-0000-0000-0000000000a1'::uuid, 'admin@sirena.test', 'Admin Prueba', '6620000001'),
     ('00000000-0000-0000-0000-0000000000b1'::uuid, 'lashista@sirena.test', 'Lashista Prueba', '6620000002'),
+    ('00000000-0000-0000-0000-0000000000b2'::uuid, 'maquillista@sirena.test', 'Maquillista Prueba', '6620000005'),
     ('00000000-0000-0000-0000-0000000000c1'::uuid, 'clienta@sirena.test', 'Clienta Prueba', '6620000003'),
     ('00000000-0000-0000-0000-0000000000c2'::uuid, 'otra@sirena.test', 'Otra Clienta', '6620000004')
   ) as t(id, email, name, phone) loop
@@ -24,26 +25,49 @@ end $$;
 update public.profiles set role = 'admin', is_visible = false where email = 'admin@sirena.test';
 update public.profiles set role = 'staff', specialty = 'Lashista profesional', bio = 'Perfil de prueba'
 where email = 'lashista@sirena.test';
+update public.profiles set role = 'staff', specialty = 'Maquillaje y peinado', bio = 'Perfil de prueba'
+where email = 'maquillista@sirena.test';
 
-insert into public.services (id, name, description, price, duration_minutes) values
-  ('00000000-0000-0000-0000-000000000051', 'Clásicas', 'Realce natural y elegante para el día a día.', 550, 90),
-  ('00000000-0000-0000-0000-000000000052', 'Híbridas', 'El equilibrio perfecto entre volumen y naturalidad.', 700, 120);
+insert into public.services (id, category_id, name, description, price, duration_minutes)
+select v.id::uuid, c.id, v.name, v.description, v.price, v.mins
+from (values
+  ('00000000-0000-0000-0000-000000000051', 'Pestañas', 'Clásicas', 'Realce natural y elegante para el día a día.', 550, 90),
+  ('00000000-0000-0000-0000-000000000052', 'Pestañas', 'Híbridas', 'El equilibrio perfecto entre volumen y naturalidad.', 700, 120),
+  ('00000000-0000-0000-0000-000000000053', 'Cejas', 'Diseño de cejas', 'Forma y definición según tu rostro.', 250, 30),
+  ('00000000-0000-0000-0000-000000000054', 'Maquillaje y peinado', 'Maquillaje social', 'Para eventos y ocasiones especiales.', 900, 90)
+) as v(id, category, name, description, price, mins)
+join public.service_categories c on c.name = v.category;
+
+-- La lashista hace pestañas y cejas; la maquillista, cejas y maquillaje.
+insert into public.staff_services (staff_id, service_id) values
+  ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000051'),
+  ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000052'),
+  ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000053'),
+  ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-000000000053'),
+  ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-000000000054');
 
 insert into public.business_availability (day_of_week, start_time, end_time, staff_id)
-select d, '10:00', '18:00', '00000000-0000-0000-0000-0000000000b1' from generate_series(1, 6) d;
+select d, '10:00', '18:00', s::uuid from generate_series(1, 6) d,
+  unnest(array['00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2']) s;
 
--- Un día con traslapes reales, una cita realizada (para reseñar) y una hoy.
-insert into public.appointments (customer_name, customer_email, customer_phone, user_id, staff_id, service_id,
-  price_at_booking, appointment_date, appointment_time, status)
-select 'Otra Clienta', 'otra@sirena.test', '6620000004', '00000000-0000-0000-0000-0000000000c2',
-  '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000052', 700, d, t, s
-from (values
-  ((now() at time zone 'America/Hermosillo')::date, '9:00 AM', 'confirmed'),
-  ((now() at time zone 'America/Hermosillo')::date, '11:59 PM', 'pending'),
-  ((now() at time zone 'America/Hermosillo')::date + 3, '12:00 PM', 'confirmed')
-) as x(d, t, s);
-insert into public.appointments (customer_name, customer_email, customer_phone, user_id, staff_id, service_id,
-  price_at_booking, appointment_date, appointment_time, status)
-values ('Clienta Prueba', 'clienta@sirena.test', '6620000003', '00000000-0000-0000-0000-0000000000c1',
-  '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000051', 550,
-  (now() at time zone 'America/Hermosillo')::date - 10, '10:00 AM', 'completed');
+-- Citas de la lashista: dos hoy, una en 3 días y una ya realizada (para reseñar).
+do $$
+declare
+  hoy date := (now() at time zone 'America/Hermosillo')::date;
+  lash uuid := '00000000-0000-0000-0000-0000000000b1';
+  c record;
+  v_id uuid;
+begin
+  for c in select * from (values
+    ('Otra Clienta', 'otra@sirena.test', '6620000004', '00000000-0000-0000-0000-0000000000c2', hoy, '9:00 AM', 'confirmed', array['52']),
+    ('Otra Clienta', 'otra@sirena.test', '6620000004', '00000000-0000-0000-0000-0000000000c2', hoy, '11:59 PM', 'pending', array['52']),
+    ('Otra Clienta', 'otra@sirena.test', '6620000004', '00000000-0000-0000-0000-0000000000c2', hoy + 3, '12:00 PM', 'confirmed', array['51', '53']),
+    ('Clienta Prueba', 'clienta@sirena.test', '6620000003', '00000000-0000-0000-0000-0000000000c1', hoy - 10, '10:00 AM', 'completed', array['51'])
+  ) as t(name, email, phone, uid, day, at, status, services) loop
+    v_id := private.create_appointment(
+      array(select ('00000000-0000-0000-0000-0000000000' || x)::uuid from unnest(c.services) x), lash,
+      (select sum(duration_minutes)::int from public.services where right(id::text, 2) = any (c.services)),
+      c.day, c.at::time, c.uid::uuid, c.name, c.email, c.phone, null);
+    update public.appointments set status = c.status where id = v_id;
+  end loop;
+end $$;

@@ -1,46 +1,29 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import { QueryProvider } from "@/components/QueryProvider";
-import { Toaster } from "sonner";
-import CookieConsent from "@/components/CookieConsent";
-import { outfit, playfair } from "@/lib/fonts";
+import type { Metadata, Viewport } from 'next';
+import Providers from '@/components/layout/Providers';
+import { outfit, playfair } from '@/lib/fonts';
+import { SITE } from '@/lib/site';
+import './globals.css';
 
+// Sin maximumScale: quien necesita hacer zoom debe poder hacerlo.
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fff9fa' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1117' },
+  ],
 };
 
 export const metadata: Metadata = {
-  title: "La Sirena | Beauty Studio",
-  description: "Diseño premium de pestañas en Hermosillo. Realzamos tu mirada con estilo, lujo y perfección.",
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "La Sirena",
-  },
+  metadataBase: new URL(SITE.url),
+  title: { default: 'La Sirena | Pestañas y belleza en Hermosillo', template: '%s | La Sirena' },
+  description: SITE.description,
+  openGraph: { type: 'website', locale: 'es_MX', siteName: SITE.name, images: ['/web-app-manifest-512x512.png'] },
+  appleWebApp: { capable: true, title: SITE.name },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning data-scroll-behavior="smooth">
-      <body className={`${outfit.variable} ${playfair.variable} antialiased`}>
-        <QueryProvider>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            {children}
-            <Toaster position="bottom-right" theme="system" richColors />
-            <CookieConsent />
-          </ThemeProvider>
-        </QueryProvider>
-      </body>
+    <html lang="es-MX" suppressHydrationWarning data-scroll-behavior="smooth" className={`${outfit.variable} ${playfair.variable}`}>
+      <body><Providers>{children}</Providers></body>
     </html>
   );
 }

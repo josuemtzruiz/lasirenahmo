@@ -1,29 +1,65 @@
 # La Sirena — Beauty Studio
 
-**Creador:** Josué Martínez — [@Lalocarrito](https://github.com/Lalocarrito)
+**Creador:** Josué Martínez — [@josuemtzruiz](https://github.com/josuemtzruiz)
 
-Web de reservas para un estudio de pestañas, en vivo en [lasirenahmo.com](https://lasirenahmo.com).
-Tiene la página pública, un flujo de reserva paso a paso, perfil de clientas y panel de
-administración. Hecha con Next.js y Supabase.
+Web de reservas de un estudio de belleza en Hermosillo, en vivo en [lasirenahmo.com](https://www.lasirenahmo.com).
+Página pública, reserva de uno o varios servicios, cuenta de clientas y panel del estudio.
+Next.js (App Router) + Supabase (Postgres, Auth y Storage).
 
-## Requisitos y ejecución
+## Correrlo en tu computadora
 
-- Node.js 20+
-- Un proyecto de Supabase
+Necesitas Node.js 20.9 o más nuevo y [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto. No toca la base de producción.
 
 ```bash
 npm install
-# crea .env.local con NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY
-# ejecuta supabase_schema.sql en el SQL Editor de Supabase
-npm run dev
+npm run db:start            # base local con datos de prueba; imprime las llaves
+cp .env.example .env.local  # pega ahí la "anon key" y la "service_role key"
+npm run dev                 # http://localhost:3000
 ```
+
+Cuentas de prueba, todas con contraseña `sirena123`: `admin@sirena.test`, `lashista@sirena.test`, `maquillista@sirena.test` y `clienta@sirena.test`.
+Los correos locales llegan a http://127.0.0.1:54324.
+
+| Comando | Para qué |
+|---|---|
+| `npm run check` | Lint, tipos y build. Córrelo antes de subir cambios. |
+| `npm run db:reset` | Borra la base **local** y la reconstruye con las migraciones y `seed.sql` |
+| `npm run db:test` | Pruebas de permisos y reservas |
+| `npm run db:stop` | Apaga la base local |
+
+## Cómo está organizado
+
+```
+src/
+  app/          Rutas. Cada página junta componentes y pide los datos del servidor.
+  components/
+    home/       Secciones de la página pública
+    booking/    Reserva: servicios → profesional → fecha → confirmar
+    account/    Entrar, mis citas, mis datos
+    admin/      Panel; una pestaña por archivo y sus consultas en queries.ts
+    layout/     Encabezado, pie, proveedores
+    ui/         Piezas reutilizables (Modal, campos, avisos)
+  hooks/        useUser, useAction
+  lib/          Funciones sin interfaz (fechas, precios, recordatorios…)
+supabase/
+  migrations/   La historia de la base de datos
+  tests/        Pruebas de la base
+```
+
+Tres reglas:
+
+1. **Las reservas se deciden en la base.** Precio, duración, traslapes y límites viven en funciones de Postgres (`book_appointment`, `get_available_slots`…). La interfaz solo muestra.
+2. **La base se cambia con migraciones**, nunca a mano en el panel de Supabase: `npx supabase migration new nombre`, escribes el SQL, `npm run db:reset` y `npm run db:test`.
+3. **Colores y botones salen de `globals.css`.** Ya cumplen contraste AA en claro y oscuro.
+
+Para publicar, sigue [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
 ## Imágenes
 
-| Público | Reserva |
+| Servicios | Fecha y hora |
 |---|---|
-| ![Equipo](docs/screenshots/public-equipo.png) | ![Reserva](docs/screenshots/reserva-fecha.png) |
+| ![Servicios](docs/screenshots/reserva-servicios.png) | ![Fecha](docs/screenshots/reserva-fecha.png) |
 
-| Reserva confirmada | Panel admin |
+| Reserva lista | Panel |
 |---|---|
-| ![Confirmación](docs/screenshots/reserva-confirmada.png) | ![Admin](docs/screenshots/admin-overview.png) |
+| ![Reserva lista](docs/screenshots/reserva-confirmada.png) | ![Panel](docs/screenshots/admin-overview.png) |

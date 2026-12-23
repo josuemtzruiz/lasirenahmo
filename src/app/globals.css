@@ -1,133 +1,80 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #ffffff;
-  --color-foreground: #111827;
-  --color-primary: #DB2777;
-  --color-secondary: #FCE7F3;
-  --color-accent: #EAB308;
-  --color-siren-pink: #F472B6;
-  --color-card: #ffffff;
-  --color-border: #e2e8f0;
-  --color-muted: #64748b;
-
-  --color-mesh-1: hsla(328, 100%, 95%, 1);
-  --color-mesh-2: hsla(328, 70%, 90%, 1);
-  --color-mesh-3: hsla(45, 100%, 90%, 1);
-
-  --font-body: "Outfit", ui-sans-serif, system-ui;
-  --font-playfair: "Playfair Display", ui-serif, Georgia, serif;
-
-  --breakpoint-sm: 640px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
 
-.dark {
-  --color-background: #0f172a;
-  --color-foreground: #f8fafc;
-  --color-card: #1e293b;
-  --color-border: #334155;
-  --color-secondary: #1e1b4b;
-  --color-muted: #94a3b8;
+/*
+ * Colores. Todo texto cumple contraste AA (4.5:1) sobre background, card y blush, en claro y oscuro.
+ * `primary` es para acciones y enlaces; `on-primary`, el texto que va encima.
+ */
+@theme {
+  --color-background: #fff9fa;
+  --color-card: #ffffff;
+  --color-blush: #fde8ef;
+  --color-foreground: #2b1720;
+  --color-muted-foreground: #6b5560;
+  --color-primary: #b0185b;
+  --color-on-primary: #ffffff;
+  --color-teal: #0f6e6e;
+  --color-danger: #b42318;
+  --color-star: #b45309;
+  --color-border: #ebd5dd;
+  --color-field: #957a86;
 
-  --color-mesh-1: hsla(328, 50%, 10%, 1);
-  --color-mesh-2: hsla(328, 30%, 15%, 1);
-  --color-mesh-3: hsla(220, 50%, 10%, 1);
+  --font-body: "Outfit", ui-sans-serif, system-ui;
+  --font-heading: "Playfair Display", ui-serif, Georgia, serif;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-background: #1b1117;
+  --color-card: #271920;
+  --color-blush: #3b202d;
+  --color-foreground: #fbeff4;
+  --color-muted-foreground: #cdb3be;
+  --color-primary: #f7a1c4;
+  --color-on-primary: #3a0a20;
+  --color-teal: #7fd1cb;
+  --color-danger: #fda29b;
+  --color-star: #fbbf24;
+  --color-border: #4a3540;
+  --color-field: #9a7f8b;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-none;
-    box-sizing: border-box;
-  }
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { @apply bg-background text-foreground font-body antialiased; }
+  h1, h2, h3 { font-family: var(--font-heading); }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
-  html {
-    scroll-behavior: smooth;
-    overflow-x: hidden;
-    width: 100%;
-    overscroll-behavior-y: none;
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    overflow-x: hidden;
-    width: 100%;
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    html { scroll-behavior: auto; }
   }
 }
 
 @layer components {
-  .mesh-gradient {
-    background-color: var(--color-background);
-    background-image:
-      radial-gradient(at 0% 0%, var(--color-mesh-1) 0px, transparent 50%),
-      radial-gradient(at 50% 0%, var(--color-mesh-2) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, var(--color-mesh-3) 0px, transparent 50%);
-    transition: background-color 0.3s ease;
-  }
+  .btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary/90; }
+  .btn-outline { @apply btn border-2 border-primary text-primary hover:bg-blush; }
+  .btn-danger { @apply btn border-2 border-danger text-danger hover:bg-danger/10; }
+  .btn-quiet { @apply btn px-4 text-primary hover:bg-blush; }
+  .btn-icon { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-blush disabled:opacity-30; }
 
-  .siren-button {
-    @apply px-8 py-4 rounded-2xl font-bold text-white transition-all duration-300;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-siren-pink) 100%);
-    box-shadow: 0 4px 15px rgba(219, 39, 119, 0.3);
-  }
-
-  .siren-button:hover {
-    @apply scale-105;
-    box-shadow: 0 8px 25px rgba(219, 39, 119, 0.5);
-  }
-
-  .glass-card {
-    @apply backdrop-blur-md bg-white/30 dark:bg-slate-900/40 border border-white/20 dark:border-slate-700/30 rounded-2xl p-6 shadow-xl relative overflow-hidden transition-all;
-  }
-
-  .admin-card {
-    @apply bg-card border border-border p-6 rounded-2xl shadow-sm transition-all;
-  }
-
-  /* Custom Scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--color-background);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-primary);
-    border-radius: 10px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-siren-pink);
-  }
-
-  /* Remove Chrome Defaults */
-  input,
-  button,
-  select,
-  textarea {
-    font-family: inherit;
-    @apply focus:ring-2 focus:ring-primary/50;
-  }
-
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(var(--dark-mode, 0));
-    cursor: pointer;
-  }
+  .card { @apply rounded-3xl border bg-card; }
+  .link { @apply font-bold text-primary underline underline-offset-2; }
+  .label { @apply mb-1.5 block text-sm font-bold; }
+  .hint { @apply mt-1 text-sm text-muted-foreground; }
+  .chip { @apply inline-flex min-h-11 items-center rounded-full border border-field bg-card px-4 text-sm font-bold whitespace-nowrap hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary; }
+  /* 16 px: iPhone no hace zoom solo al escribir. */
+  .field { @apply min-h-12 w-full rounded-xl border border-field bg-card px-4 py-2.5 text-base; }
+  .section { @apply mx-auto max-w-5xl px-4 py-16 md:py-20; }
+  .section-title { @apply mb-10 text-center text-3xl font-bold md:text-4xl; }
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-playfair);
+/* 48 px de alto: cómodo con uñas largas, manos temblorosas o el celular en una mano. */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-2.5 text-center font-bold transition-colors
+    disabled:cursor-not-allowed disabled:opacity-60;
 }

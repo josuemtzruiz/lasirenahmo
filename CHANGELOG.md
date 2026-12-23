@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.0.0] — sin publicar (rama `nueva-version`)
+
+### Nuevo
+- Varios servicios en una misma cita: suma precio y duración, y solo ofrece horarios donde caben juntos
+- Categorías (Pestañas, Cejas, Maquillaje y peinado, y las que se creen desde el panel)
+- Cada servicio indica qué profesionales lo hacen; cada profesional tiene su propia agenda
+- Galería de fotos por servicio, con detalle para la clienta y orden y portada desde el panel
+- La clienta mueve o cancela sus citas hasta 24 horas antes
+- El equipo agenda a mano, mueve citas y programa la próxima visita
+- Recordatorio diario automático por WhatsApp para las citas de mañana
+
+### Seguridad
+- Permisos (RLS) rehechos; precio, duración y traslapes los decide la base de datos
+- Correos y teléfonos del equipo ya no son públicos
+- Abrir el enlace de WhatsApp ya no cambia la cita: hay que tocar un botón
+
+### Diseño y accesibilidad
+- Paleta nueva con contraste AA en claro y oscuro, letra más grande y botones de al menos 44 px
+- Se puede hacer zoom; funciona con teclado y lector de pantalla; respeta "reducir movimiento"
+
+### Quitado
+- Siren Club (nunca sumaba puntos), aviso de cookies (solo hay cookies necesarias) y fecha de nacimiento
+
 ## [Unreleased] — 2026-06-03
 
 ### Hero & Layout

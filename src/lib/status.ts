@@ -1,11 +1,11 @@
-import type { Appointment } from '@/types';
+import type { AppointmentStatus } from '@/types';
 
-export const STATUS: Record<Appointment['status'], { label: string; className: string }> = {
-  pending: { label: 'Pendiente', className: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
-  confirmed: { label: 'Confirmada', className: 'bg-green-500/15 text-green-700 dark:text-green-300' },
-  completed: { label: 'Realizada', className: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' },
-  cancelled: { label: 'Cancelada', className: 'bg-red-500/15 text-red-700 dark:text-red-300' },
-  no_show: { label: 'No asistió', className: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' },
+export const STATUS: Record<AppointmentStatus, { label: string; className: string }> = {
+  pending: { label: 'Por confirmar', className: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' },
+  confirmed: { label: 'Confirmada', className: 'bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200' },
+  completed: { label: 'Realizada', className: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200' },
+  cancelled: { label: 'Cancelada', className: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200' },
+  no_show: { label: 'No asistió', className: 'bg-stone-200 text-stone-900 dark:bg-stone-800 dark:text-stone-200' },
 };
 
-export const isOpen = (status: Appointment['status']) => status === 'pending' || status === 'confirmed';
+export const isOpen = (status: AppointmentStatus) => status === 'pending' || status === 'confirmed';

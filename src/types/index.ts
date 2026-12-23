@@ -1,17 +1,22 @@
+export type Role = 'admin' | 'staff' | 'user';
+export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+
 export interface Profile {
   id: string;
-  full_name?: string;
-  email?: string;
-  phone?: string;
-  role: 'admin' | 'staff' | 'user';
-  avatar_url?: string;
-  bio?: string;
-  specialty?: string;
-  is_visible?: boolean;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  role: Role;
+  avatar_url: string | null;
+  bio: string | null;
+  specialty: string | null;
+  is_visible: boolean;
 }
 
 /** Lo que cualquiera puede ver del equipo (función get_team). */
-export type TeamMember = Pick<Profile, 'id' | 'full_name' | 'role' | 'avatar_url' | 'bio' | 'specialty'>;
+export interface TeamMember extends Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'bio' | 'specialty'> {
+  service_ids: string[];
+}
 
 export interface PublicReview {
   id: string;
@@ -20,72 +25,70 @@ export interface PublicReview {
   author: string;
 }
 
-export interface Service {
+export interface Category {
   id: string;
   name: string;
-  description?: string;
-  price: number;
-  duration_minutes: number;
-  image_url?: string;
-  is_active?: boolean;
-  created_at: string;
+  sort_order: number;
 }
 
 export interface ServiceImage {
   id: string;
-  service_id: string;
   url: string;
-  alt?: string;
+  alt: string | null;
   sort_order: number;
-  is_primary: boolean;
-  created_at: string;
+}
+
+export interface Service {
+  id: string;
+  category_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  duration_minutes: number;
+  is_active: boolean;
+  /** Ordenadas: la primera es la portada. */
+  service_images: ServiceImage[];
+}
+
+/** Copia de cada servicio al momento de reservar. */
+export interface AppointmentService {
+  position: number;
+  service_id: string | null;
+  name: string;
+  price: number;
+  duration_minutes: number;
 }
 
 export interface Appointment {
   id: string;
   customer_name: string;
-  customer_email?: string;
+  customer_email: string | null;
   customer_phone: string;
-  user_id?: string;
-  service_id: string;
-  price_at_booking?: number;
+  user_id: string | null;
   staff_id: string;
-  appointment_date: string;
-  appointment_time: string;
+  /** Total de la cita. */
+  price_at_booking: number | null;
+  duration_minutes: number;
   /** Hora local del estudio, ej. 2026-12-24T13:00:00 */
   starts_at: string;
   ends_at: string;
-  duration_minutes: number;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
-  notes?: string;
-  confirmation_token?: string;
-  reminder_sent_at?: string;
-  created_at: string;
-  services?: Service;
-  profiles?: Profile;
+  status: AppointmentStatus;
+  notes: string | null;
+  reminder_sent_at: string | null;
+  appointment_services: AppointmentService[];
 }
 
-
-
-export interface BusinessAvailability {
+export interface WorkShift {
   id: string;
   day_of_week: number;
   start_time: string;
   end_time: string;
-  is_active: boolean;
-  staff_id?: string;
 }
 
-export interface BusinessAvailabilityOverride {
+export interface DayOverride {
+  id: string;
   override_date: string;
-  start_time?: string;
-  end_time?: string;
+  start_time: string | null;
+  end_time: string | null;
   is_off_day: boolean;
-  staff_id?: string;
-}
-
-export interface BusinessSettings {
-  key: string;
-  value: string;
-  updated_at: string;
 }

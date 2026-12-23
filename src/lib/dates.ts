@@ -13,9 +13,9 @@ export const formatDay = (date: string) => format(parseISO(date), "EEEE d 'de' M
 /** "2026-12-24" → "24 dic 2026" */
 export const formatDayShort = (date: string) => format(parseISO(date), 'd MMM yyyy', { locale: es });
 
-/** "13:30:00" → "1:30 PM" */
+/** "13:30:00" o "2026-12-24T13:30:00" → "1:30 PM" */
 export function formatTime(time: string): string {
-  const [h, m] = time.split(':').map(Number);
+  const [h, m] = time.slice(-8).split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 }
 
@@ -36,12 +36,12 @@ export function studioNow(now = new Date()): string {
 export const studioToday = () => studioNow().slice(0, 10);
 
 /** Enlace para agregar la cita a Google Calendar. */
-export function googleCalendarUrl(serviceName: string, date: string, time: string, minutes: number): string {
+export function googleCalendarUrl(title: string, date: string, time: string, minutes: number): string {
   const start = new Date(`${date}T${time.slice(0, 5)}:00Z`);
   const stamp = (d: Date) => d.toISOString().slice(0, 19).replace(/[-:]/g, '');
   const params = new URLSearchParams({
     action: 'TEMPLATE',
-    text: `${serviceName} en La Sirena`,
+    text: `${title} en La Sirena`,
     dates: `${stamp(start)}/${stamp(new Date(start.getTime() + minutes * 60_000))}`,
     ctz: SITE.timeZone,
     location: FULL_ADDRESS,
