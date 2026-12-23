@@ -12,7 +12,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "prebuild": "node -e \"fs.rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.2",
