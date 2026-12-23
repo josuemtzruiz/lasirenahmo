@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Presence from '@/components/ui/Presence';
 import { MAX_SERVICES, teamFor } from '@/lib/booking';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -38,7 +39,7 @@ export default function ServicePicker({ categories, services, team, selectedIds,
             onToggle={() => onToggle(service.id)} onDetail={photo => setDetail({ service, photo })} />
         ))}
       </ul>
-      {detail && (
+      <Presence>{detail && (
         <ServiceDetail
           service={detail.service}
           photo={detail.photo}
@@ -48,7 +49,7 @@ export default function ServicePicker({ categories, services, team, selectedIds,
           onToggle={() => onToggle(detail.service.id)}
           onClose={() => setDetail(null)}
         />
-      )}
+      )}</Presence>
     </div>
   );
 }

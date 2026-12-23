@@ -46,7 +46,7 @@ export default function PhotoCarousel({ photos, name, start = 0, whole, onOpen }
         <>
           {arrow(current - 1, 'Foto anterior', 'left-3', ChevronLeft)}
           {arrow(current + 1, 'Foto siguiente', 'right-3', ChevronRight)}
-          <div aria-hidden className={cn('pointer-events-none absolute z-10 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-2', whole ? 'bottom-3 left-1/2 -translate-x-1/2' : 'right-3 top-16 @xs:left-3 @xs:right-auto @xs:top-3')}>
+          <div aria-hidden className={cn('pointer-events-none absolute z-10 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-2', whole ? 'bottom-3 left-1/2 -translate-x-1/2' : 'left-3 top-5')}>
             {photos.map((p, i) => <span key={p.id} className={cn('h-2 rounded-full bg-white transition-all', i === current ? 'w-5' : 'w-2 opacity-60')} />)}
           </div>
         </>

@@ -7,6 +7,7 @@ import Avatar from '@/components/ui/Avatar';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import ErrorText from '@/components/ui/ErrorText';
 import Loading from '@/components/ui/Loading';
+import Presence from '@/components/ui/Presence';
 import { useAction } from '@/hooks/useAction';
 import { supabase } from '@/lib/supabase';
 import { IMAGE_ACCEPT, uploadImage } from '@/lib/upload';
@@ -105,11 +106,11 @@ function MemberCard({ member }: { member: Profile }) {
         <button type="submit" disabled={busy} className="btn-primary">Guardar</button>
         {member.role === 'staff' && <button type="button" onClick={() => setRemoving(true)} className="btn-danger-quiet">Quitar del equipo</button>}
       </div>
-      {removing && (
+      <Presence>{removing && (
         <ConfirmDialog title="¿Quitar del equipo?" confirmLabel="Sí, quitar" onClose={() => setRemoving(false)} onConfirm={() => update({ role: 'user' }, 'Ya no es parte del equipo.')}>
           <p>{member.full_name} dejará de ver la agenda y de recibir reservas. Sus citas ya agendadas se conservan: revísalas en Citas.</p>
         </ConfirmDialog>
-      )}
+      )}</Presence>
     </form>
   );
 }

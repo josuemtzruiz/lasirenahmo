@@ -5,6 +5,7 @@
 - Fotos que se deslizan con el dedo, completas en la galería y ya cargadas al abrirla
 - La portada va turnando la primera foto de cada servicio y se ve de más lejos
 - El precio sale hasta elegir el servicio
+- Las ventanas entran y salen con animación
 - En cada pregunta solo un botón va relleno: el que hace la acción
 
 ## [2.1.0] — 2026-12-23

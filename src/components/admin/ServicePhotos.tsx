@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import ServicePhoto from '@/components/booking/ServicePhoto';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import ErrorText from '@/components/ui/ErrorText';
+import Presence from '@/components/ui/Presence';
 import { useAction } from '@/hooks/useAction';
 import { supabase } from '@/lib/supabase';
 import { IMAGE_ACCEPT, removeImage, uploadImage } from '@/lib/upload';
@@ -69,11 +70,11 @@ export default function ServicePhotos({ service }: { service: Service }) {
         <input type="file" multiple accept={IMAGE_ACCEPT} disabled={busy} onChange={add} className="sr-only" />
       </label>
       <p className="hint">La foto marcada como Portada también sale al abrir la página. Puedes elegir varias. JPG, PNG o WebP de hasta 5 MB. Pide permiso a la clienta si se reconoce su cara.</p>
-      {deleting && (
+      <Presence>{deleting && (
         <ConfirmDialog title="¿Borrar esta foto?" confirmLabel="Sí, borrar" onConfirm={() => remove(deleting)} onClose={() => setDeleting(null)}>
           <div className="relative mx-auto h-48 w-48 overflow-hidden rounded-2xl"><ServicePhoto image={deleting} sizes="192px" alt="Foto a borrar" /></div>
         </ConfirmDialog>
-      )}
+      )}</Presence>
     </section>
   );
 }

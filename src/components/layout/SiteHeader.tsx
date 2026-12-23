@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarHeart, LogOut, User } from 'lucide-react';
 import LoginForm from '@/components/account/LoginForm';
 import Modal from '@/components/ui/Modal';
+import Presence from '@/components/ui/Presence';
 import { useUser } from '@/hooks/useUser';
 import { supabase } from '@/lib/supabase';
 import ThemeToggle from './ThemeToggle';
@@ -49,9 +50,9 @@ export default function SiteHeader({ showLogout }: { showLogout?: boolean }) {
           )}
         </div>
       </div>
-      {askLogin && !user && (
+      <Presence>{askLogin && !user && (
         <Modal title="Tu cuenta" onClose={() => setAskLogin(false)}><LoginForm next="/perfil" onDone={() => router.push('/perfil')} /></Modal>
-      )}
+      )}</Presence>
     </header>
   );
 }

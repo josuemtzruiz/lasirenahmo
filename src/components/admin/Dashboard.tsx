@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CalendarDays, Clock, Contact, LogOut, Plus, Store } from 'lucide-react';
 import ThemeToggle from '@/components/layout/ThemeToggle';
+import Presence from '@/components/ui/Presence';
 import { SITE } from '@/lib/site';
 import { supabase } from '@/lib/supabase';
 import type { Appointment, Profile } from '@/types';
@@ -80,8 +81,8 @@ export default function Dashboard({ me }: { me: Profile }) {
         {tab === 'horarios' && <ScheduleTab me={me} />}
       </main>
 
-      {open && <AppointmentDialog appointment={open} onNextVisit={() => { setCreating({ from: open }); setOpen(null); }} onClose={() => setOpen(null)} />}
-      {creating && <NewAppointmentDialog me={me} start={creating} onClose={() => setCreating(null)} />}
+      <Presence>{open && <AppointmentDialog appointment={open} onNextVisit={() => { setCreating({ from: open }); setOpen(null); }} onClose={() => setOpen(null)} />}</Presence>
+      <Presence>{creating && <NewAppointmentDialog me={me} start={creating} onClose={() => setCreating(null)} />}</Presence>
     </div>
   );
 }

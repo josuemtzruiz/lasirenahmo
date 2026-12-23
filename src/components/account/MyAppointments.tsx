@@ -9,6 +9,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Loading from '@/components/ui/Loading';
 import StatusBadge from '@/components/ui/StatusBadge';
 import Stars from '@/components/ui/Stars';
+import Presence from '@/components/ui/Presence';
 import { serviceNames } from '@/lib/booking';
 import { formatDay, formatDayShort, formatPrice, formatTime, studioNow } from '@/lib/dates';
 import { DIRECTIONS_URL } from '@/lib/site';
@@ -87,9 +88,9 @@ export default function MyAppointments({ userId, team }: { userId: string; team:
         </section>
       )}
 
-      {dialog?.type === 'move' && <RescheduleDialog appointmentId={dialog.appointment.id} onDone={done} onClose={() => setDialog(null)} />}
-      {dialog?.type === 'review' && <ReviewDialog appointment={dialog.appointment} userId={userId} onDone={done} onClose={() => setDialog(null)} />}
-      {dialog?.type === 'cancel' && (
+      <Presence>{dialog?.type === 'move' && <RescheduleDialog appointmentId={dialog.appointment.id} onDone={done} onClose={() => setDialog(null)} />}</Presence>
+      <Presence>{dialog?.type === 'review' && <ReviewDialog appointment={dialog.appointment} userId={userId} onDone={done} onClose={() => setDialog(null)} />}</Presence>
+      <Presence>{dialog?.type === 'cancel' && (
         <ConfirmDialog title="¿Cancelar tu cita?" confirmLabel="Cancelar cita" backLabel="Conservar cita" onClose={() => setDialog(null)}
           onConfirm={async () => {
             await supabase.rpc('cancel_appointment', { p_id: dialog.appointment.id }).throwOnError();
@@ -98,7 +99,7 @@ export default function MyAppointments({ userId, team }: { userId: string; team:
           }}>
           <p><strong>{serviceNames(dialog.appointment)}</strong>, {formatDay(dialog.appointment.starts_at)} a las {formatTime(dialog.appointment.starts_at)}. Otra persona podrá tomar ese horario.</p>
         </ConfirmDialog>
-      )}
+      )}</Presence>
     </div>
   );
 }

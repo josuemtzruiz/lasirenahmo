@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import ServicePhoto from '@/components/booking/ServicePhoto';
 import Loading from '@/components/ui/Loading';
+import Presence from '@/components/ui/Presence';
 import { formatDuration, formatPrice } from '@/lib/dates';
 import { useCategories, useServices, useStaff } from './queries';
 import ServiceDialog from './ServiceDialog';
@@ -45,7 +46,7 @@ export default function ServicesTab() {
           </section>
         );
       })}
-      {editing && <ServiceDialog key={editing} service={services.find(s => s.id === editing)} onCreated={setEditing} onClose={() => setEditing(null)} />}
+      <Presence>{editing && <ServiceDialog key={editing} service={services.find(s => s.id === editing)} onCreated={setEditing} onClose={() => setEditing(null)} />}</Presence>
     </div>
   );
 }
